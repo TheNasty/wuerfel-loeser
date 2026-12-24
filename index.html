@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Würfel-Löser</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141413);--ink:light-dark(#141413,#f4f3ee);--soft:light-dark(#5a5954,#b5b3ab);--btn:light-dark(#efeee8,#2b2b28);--stage:light-dark(#ffd21f,#e0b400);--main:light-dark(#141413,#ffd21f);--mainink:light-dark(#fff,#141413);--red:#c8102e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+header{background:var(--stage);color:#141413;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;padding:10px 16px 0}
+h1{font-size:24px;line-height:1.05;font-weight:700;margin:0}
+h2{font-size:22px;line-height:1.15;font-weight:700;margin:0 0 4px}
+p{margin:0 0 12px;color:var(--soft);max-width:60ch}
+nav{display:flex;gap:4px}
+nav button{background:none;color:#141413;padding:0 10px;border-radius:22px;font-weight:500}
+nav button[aria-current]{background:#141413;color:#fff}
+nav button:disabled{opacity:.45}
+main{flex:1;display:flex;flex-direction:column}
+#stage{background:var(--stage);position:relative;height:min(92vw,44vh);min-height:250px;flex:none}
+#stage>*{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#video,#shot{background:#141413}
+#video{object-fit:contain}
+#panel{padding:18px 16px 32px;width:100%;max-width:640px;margin:0 auto}
+button{font:500 16px/1.2 Rubik,system-ui,sans-serif;min-height:44px;border:0;border-radius:10px;padding:10px 16px;background:var(--btn);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #0051ba;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.main{background:var(--main);color:var(--mainink);font-weight:700;flex:1 0 100%;min-height:54px;font-size:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.row>button:not(.main){flex:1 1 auto}.row>.main{order:-1}
+.quiet{margin-top:22px}.quiet button{background:none;color:var(--soft);text-decoration:underline;text-underline-offset:3px;font-size:15px;padding:8px}
+#msg{background:var(--red);color:#fff;border-radius:10px;padding:12px 14px;margin-bottom:16px;max-width:none}
+#msg.info{background:#0051ba}
+#faces{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+#faces button{padding:0;min-height:0;background:none;font-size:13px;color:var(--soft);display:grid;gap:4px;justify-items:center}
+.f9{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6%;aspect-ratio:1;width:100%;background:#141413;padding:6%;border-radius:12%}
+.f9 i{border-radius:18%;background:#454540;aspect-ratio:1}
+#faces [aria-current] .f9{outline:3px solid var(--ink);outline-offset:2px}
+#faces [aria-current]{color:var(--ink);font-weight:700}
+#net{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;max-width:300px;margin:0 auto 18px}
+#net button{padding:0;min-height:0;background:none;border-radius:8px}
+#net [aria-current] .f9{outline:3px solid var(--ink);outline-offset:1px}
+#net .f9 i{position:relative}
+i.q::after,#big .q::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font:700 11px/1 Rubik,sans-serif;color:#141413}
+#big .q::after{font-size:24px}
+#editor{display:flex;gap:16px;justify-content:center;align-items:stretch}
+#big{display:grid;grid-template-columns:repeat(3,58px);gap:6px;background:#141413;padding:8px;border-radius:14px}
+#big button{height:58px;padding:0;position:relative;border-radius:10px}
+#big button:disabled{opacity:1}
+#big button:disabled::before{content:"";position:absolute;inset:21px;border-radius:50%;background:#1414138c}
+#palette{display:grid;grid-template-columns:repeat(2,52px);gap:8px;align-content:center}
+#palette button{height:52px;padding:0;border:2px solid light-dark(#0003,#fff3)}
+#palette [aria-pressed=true]{outline:4px solid var(--ink);outline-offset:2px}
+#now{display:flex;gap:16px;align-items:center;min-height:84px}
+#move{flex:none;min-width:76px;height:76px;padding:0 8px;border-radius:14px;background:var(--red);color:#fff;font-size:40px;line-height:76px;text-align:center}
+#now p{margin:0}
+#moves{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}
+#moves button{min-width:46px;padding:0 6px;background:none;color:var(--soft)}
+#moves .past{background:var(--btn);color:var(--ink)}
+#moves [aria-current]{background:var(--red);color:#fff;font-weight:700}
+@media(min-width:900px){main{flex-direction:row}#stage{flex:1 1 55%;height:auto}#panel{flex:1 1 45%;margin:0;padding:32px}#shot,#video,#cube{max-height:calc(100vh - 60px)}}
+@media(max-width:350px){#big{grid-template-columns:repeat(3,48px)}#big button{height:48px}#palette{grid-template-columns:repeat(2,44px)}}
+</style>
+</head><body>
+<header><h1>Würfel-Löser</h1><nav id="tabs" aria-label="Schritte"><button id="tab-scan">Scannen</button><button id="tab-check">Prüfen</button><button id="tab-solve">Lösen</button></nav></header>
+<main>
+  <section id="stage" aria-label="Würfel">
+    <canvas id="cube" role="img" aria-label="Würfel in 3D, mit dem Finger drehbar"></canvas>
+    <video id="video" playsinline muted hidden></video>
+    <canvas id="shot" hidden></canvas>
+  </section>
+  <section id="panel">
+    <p id="msg" role="status" hidden></p>
+    <div id="scan">
+      <h2 id="scan-title"></h2><p id="scan-hint"></p>
+      <div id="faces"></div>
+      <div class="row" id="scan-start">
+        <button class="main" id="btn-photo">Foto aufnehmen</button>
+        <button id="btn-live">Live-Kamera</button>
+        <button id="btn-gallery">Aus Galerie</button>
+      </div>
+      <div class="row" id="scan-live" hidden><button class="main" id="btn-snap">Auslösen</button><button id="btn-stop">Kamera beenden</button></div>
+      <div class="row" id="scan-adjust" hidden><button class="main" id="btn-accept">Passt, weiter</button><button id="btn-retry">Neues Foto</button><button id="btn-cancel">Abbrechen</button></div>
+      <div class="row quiet"><button id="btn-manual">Farben von Hand eingeben</button><button id="btn-demo">Beispielwürfel</button><button id="btn-reset">Neu beginnen</button></div>
+      <input type="file" id="in-photo" accept="image/*" capture="environment" hidden>
+      <input type="file" id="in-gallery" accept="image/*" multiple hidden>
+    </div>
+    <div id="check" hidden>
+      <h2>Stimmen die Farben?</h2><p id="check-hint"></p>
+      <div id="net" role="group" aria-label="Alle sechs Seiten"></div>
+      <div id="editor"><div id="big" role="group"></div><div id="palette" role="group" aria-label="Farbe wählen"></div></div>
+      <div class="row"><button class="main" id="btn-solve">Lösung berechnen</button><button id="btn-undo">Rückgängig</button><button id="btn-turn">Seite drehen</button><button id="btn-again">Seite neu fotografieren</button></div>
+    </div>
+    <div id="solve" hidden>
+      <div id="now"><b id="move"></b><div><h2 id="move-text"></h2><p id="move-sub"></p></div></div>
+      <div class="row"><button id="btn-prev">Zurück</button><button class="main" id="btn-next">Weiter</button><button id="btn-replay">Nochmal zeigen</button></div>
+      <div id="moves" role="group" aria-label="Alle Züge"></div>
+    </div>
+  </section>
+</main>
+<script>
+// Zwei-Phasen-Löser (Kociemba). Alles steckt in einer Funktion, damit die Seite
+// sie per toString() in einen Web Worker legen kann.
+// Facelets: Array mit 54 Zahlen 0..5, Reihenfolge der Seiten U R F D L B, je 9 zeilenweise.
+function cubeCore() {
+  const U = 0, R = 9, F = 18, D = 27, L = 36, B = 45;
+  const CF = [[U+8,R,F+2],[U+6,F,L+2],[U,L,B+2],[U+2,B,R+2],[D+2,F+8,R+6],[D,L+8,F+6],[D+6,B+8,L+6],[D+8,R+8,B+6]];
+  const EF = [[U+5,R+1],[U+7,F+1],[U+3,L+1],[U+1,B+1],[D+5,R+7],[D+1,F+7],[D+3,L+7],[D+7,B+7],[F+5,R+3],[F+3,L+5],[B+5,L+3],[B+3,R+5]];
+  const face = i => (i / 9) | 0;
+  const CC = CF.map(t => t.map(face)), EC = EF.map(t => t.map(face));
+  const Z8 = [0,0,0,0,0,0,0,0], Z12 = [0,0,0,0,0,0,0,0,0,0,0,0];
+  const BASE = [
+    { cp:[3,0,1,2,4,5,6,7], co:Z8, ep:[3,0,1,2,4,5,6,7,8,9,10,11], eo:Z12 },
+    { cp:[4,1,2,0,7,5,6,3], co:[2,0,0,1,1,0,0,2], ep:[8,1,2,3,11,5,6,7,4,9,10,0], eo:Z12 },
+    { cp:[1,5,2,3,0,4,6,7], co:[1,2,0,0,2,1,0,0], ep:[0,9,2,3,4,8,6,7,1,5,10,11], eo:[0,1,0,0,0,1,0,0,1,1,0,0] },
+    { cp:[0,1,2,3,5,6,7,4], co:Z8, ep:[0,1,2,3,5,6,7,4,8,9,10,11], eo:Z12 },
+    { cp:[0,2,6,3,4,1,5,7], co:[0,1,2,0,0,2,1,0], ep:[0,1,10,3,4,5,9,7,8,2,6,11], eo:Z12 },
+    { cp:[0,1,3,7,4,5,2,6], co:[0,0,1,2,0,0,2,1], ep:[0,1,2,11,4,5,6,10,8,9,3,7], eo:[0,0,0,1,0,0,0,1,0,0,1,1] },
+  ];
+  const mul = (a, m) => ({
+    cp: m.cp.map(i => a.cp[i]), co: m.cp.map((i, k) => (a.co[i] + m.co[k]) % 3),
+    ep: m.ep.map(i => a.ep[i]), eo: m.ep.map((i, k) => (a.eo[i] + m.eo[k]) % 2),
+  });
+  const ID = () => ({ cp:[0,1,2,3,4,5,6,7], co:Z8.slice(), ep:[0,1,2,3,4,5,6,7,8,9,10,11], eo:Z12.slice() });
+  const MV = [];                                   // Zug = Seite*3 + (0: 90°, 1: 180°, 2: -90°)
+  for (const b of BASE) { const b2 = mul(b, b); MV.push(b, b2, mul(b2, b)); }
+  const NAMES = [];
+  for (const f of 'URFDLB') NAMES.push(f, f + '2', f + "'");
+
+  const parity = p => { let s = 0; for (let i = 0; i < p.length; i++) for (let j = 0; j < i; j++) if (p[j] > p[i]) s ^= 1; return s; };
+  const CIDX = {}, EIDX = {};
+  CC.forEach((c, i) => { for (let o = 0; o < 3; o++) CIDX[c[(3-o)%3]*36 + c[(4-o)%3]*6 + c[(5-o)%3]] = [i, o]; });
+  EC.forEach((e, i) => { EIDX[e[0]*6 + e[1]] = [i, 0]; EIDX[e[1]*6 + e[0]] = [i, 1]; });
+
+  // Facelets -> Steine. Liefert { cube } oder { error, cells }.
+  function parse(f) {
+    const n = [0,0,0,0,0,0];
+    for (const c of f) n[c]++;
+    if (n.some(x => x !== 9)) return { error: 'count', counts: n };
+    const c = ID(), seenC = {}, seenE = {}, bad = [];
+    CF.forEach((t, i) => {
+      const h = CIDX[f[t[0]]*36 + f[t[1]]*6 + f[t[2]]];
+      if (!h) return bad.push(...t);
+      if (h[0] in seenC) bad.push(...t, ...CF[seenC[h[0]]]);
+      seenC[h[0]] = i; c.cp[i] = h[0]; c.co[i] = h[1];
+    });
+    EF.forEach((t, i) => {
+      const h = EIDX[f[t[0]]*6 + f[t[1]]];
+      if (!h) return bad.push(...t);
+      if (h[0] in seenE) bad.push(...t, ...EF[seenE[h[0]]]);
+      seenE[h[0]] = i; c.ep[i] = h[0]; c.eo[i] = h[1];
+    });
+    if (bad.length) return { error: 'piece', cells: [...new Set(bad)] };
+    if (c.co.reduce((a, b) => a + b) % 3) return { error: 'twist' };
+    if (c.eo.reduce((a, b) => a + b) % 2) return { error: 'flip' };
+    if (parity(c.cp) !== parity(c.ep)) return { error: 'parity' };
+    return { cube: c };
+  }
+  function toFacelets(c) {
+    const f = []; for (let i = 0; i < 54; i++) f.push(face(i));
+    CF.forEach((t, i) => { for (let k = 0; k < 3; k++) f[t[(k + c.co[i]) % 3]] = CC[c.cp[i]][k]; });
+    EF.forEach((t, i) => { for (let k = 0; k < 2; k++) f[t[(k + c.eo[i]) % 2]] = EC[c.ep[i]][k]; });
+    return f;
+  }
+
+  // ---- Koordinaten und Tabellen ----
+  const FACT = [1,1,2,6,24,120,720,5040];
+  function rank(p, from, n) {
+    let r = 0;
+    for (let i = 0; i < n; i++) { let k = 0; for (let j = i + 1; j < n; j++) if (p[from+j] < p[from+i]) k++; r += k * FACT[n-1-i]; }
+    return r;
+  }
+  function unrank(r, n, add) {
+    const pool = [], p = []; for (let i = 0; i < n; i++) pool.push(i + add);
+    for (let i = n - 1; i >= 0; i--) { const k = (r / FACT[i]) | 0; r %= FACT[i]; p.push(pool.splice(k, 1)[0]); }
+    return p;
+  }
+  const twistOf = co => { let t = 0; for (let i = 0; i < 7; i++) t = t*3 + co[i]; return t; };
+  const flipOf = eo => { let t = 0; for (let i = 0; i < 11; i++) t = t*2 + eo[i]; return t; };
+  const sliceMask = ep => { let m = 0; for (let i = 0; i < 12; i++) if (ep[i] >= 8) m |= 1 << i; return m; };
+  const P2 = [0,1,2,9,10,11,4,7,13,16];            // U* D* R2 F2 L2 B2
+  let T = null;
+
+  function bfs(size, start, moves, next) {
+    const d = new Int8Array(size).fill(-1), q = new Int32Array(size);
+    let h = 0, t = 1; q[0] = start; d[start] = 0;
+    while (h < t) { const s = q[h++]; for (let m = 0; m < moves; m++) { const n = next(s, m); if (d[n] < 0) { d[n] = d[s] + 1; q[t++] = n; } } }
+    return d;
+  }
+  function init() {
+    if (T) return T;
+    const tw = new Uint16Array(2187*18), fl = new Uint16Array(2048*18), sl = new Uint16Array(495*18);
+    for (let t = 0; t < 2187; t++) {
+      const co = []; let x = t, s = 0; for (let i = 6; i >= 0; i--) { co[i] = x % 3; s += co[i]; x = (x / 3) | 0; } co[7] = (3 - s % 3) % 3;
+      for (let m = 0; m < 18; m++) tw[t*18+m] = twistOf(MV[m].cp.map((i, k) => (co[i] + MV[m].co[k]) % 3));
+    }
+    for (let t = 0; t < 2048; t++) {
+      const eo = []; let x = t, s = 0; for (let i = 10; i >= 0; i--) { eo[i] = x & 1; s ^= eo[i]; x >>= 1; } eo[11] = s;
+      for (let m = 0; m < 18; m++) fl[t*18+m] = flipOf(MV[m].ep.map((i, k) => eo[i] ^ MV[m].eo[k]));
+    }
+    const sIdx = new Int16Array(4096).fill(-1), masks = [];
+    for (let m = 0; m < 4096; m++) { let c = 0; for (let i = 0; i < 12; i++) c += m >> i & 1; if (c === 4) { sIdx[m] = masks.length; masks.push(m); } }
+    masks.forEach((mask, s) => { for (let m = 0; m < 18; m++) { let r = 0; MV[m].ep.forEach((i, k) => { if (mask >> i & 1) r |= 1 << k; }); sl[s*18+m] = sIdx[r]; } });
+    const s0 = sIdx[0xF00];
+    const cp = new Uint16Array(40320*10), ud = new Uint16Array(40320*10), sp = new Uint8Array(24*10), tmp = new Array(8);
+    for (let r = 0; r < 40320; r++) {
+      const p = unrank(r, 8, 0);
+      for (let m = 0; m < 10; m++) {
+        const M = MV[P2[m]];
+        for (let k = 0; k < 8; k++) tmp[k] = p[M.cp[k]]; cp[r*10+m] = rank(tmp, 0, 8);
+        for (let k = 0; k < 8; k++) tmp[k] = p[M.ep[k]]; ud[r*10+m] = rank(tmp, 0, 8);
+      }
+    }
+    for (let r = 0; r < 24; r++) { const p = unrank(r, 4, 0); for (let m = 0; m < 10; m++) { const M = MV[P2[m]]; sp[r*10+m] = rank([8,9,10,11].map(k => p[M.ep[k] - 8]), 0, 4); } }
+    const pTS = bfs(2187*495, s0, 18, (s, m) => { const a = (s / 495) | 0; return tw[a*18+m]*495 + sl[(s - a*495)*18+m]; });
+    const pFS = bfs(2048*495, s0, 18, (s, m) => { const a = (s / 495) | 0; return fl[a*18+m]*495 + sl[(s - a*495)*18+m]; });
+    const pCS = bfs(40320*24, 0, 10, (s, m) => { const a = (s / 24) | 0; return cp[a*10+m]*24 + sp[(s - a*24)*10+m]; });
+    const pES = bfs(40320*24, 0, 10, (s, m) => { const a = (s / 24) | 0; return ud[a*10+m]*24 + sp[(s - a*24)*10+m]; });
+    return T = { tw, fl, sl, sIdx, cp, ud, sp, pTS, pFS, pCS, pES };
+  }
+
+  // Liefert eine Zugliste (Strings). Sucht bis `ms` nach kürzeren Lösungen, hört bei <= `good` auf.
+  function solve(facelets, ms = 1500, good = 20) {
+    const p = parse(facelets); if (!p.cube) throw new Error(p.error);
+    const { tw, fl, sl, sIdx, cp, ud, sp, pTS, pFS, pCS, pES } = init();
+    const start = p.cube, path = [], t0 = Date.now();
+    let best = null, nodes = 0, stop = false;
+    const late = () => (++nodes & 4095) === 0 && best && Date.now() - t0 > ms ? (stop = true) : stop;
+    const blocked = (f, last) => f === last || f + 3 === last;
+
+    function phase2(c, u, s, left, last) {
+      if (c === 0 && u === 0 && s === 0) return true;
+      if (Math.max(pCS[c*24+s], pES[u*24+s]) > left || late()) return false;
+      for (let m = 0; m < 10; m++) {
+        const mv = P2[m], f = (mv / 3) | 0; if (blocked(f, last)) continue;
+        path.push(mv);
+        if (phase2(cp[c*10+m], ud[u*10+m], sp[s*10+m], left - 1, f)) return true;
+        path.pop();
+      }
+      return false;
+    }
+    function phase1(t, f, s, left, last) {
+      if (stop) return;
+      if (left === 0) {
+        if (path.length && P2.includes(path[path.length-1])) return;
+        let c = start; for (const m of path) c = mul(c, MV[m]);
+        const n1 = path.length, a = rank(c.cp, 0, 8), b = rank(c.ep, 0, 8), d = rank(c.ep, 8, 4);
+        const lb = Math.max(pCS[a*24+d], pES[b*24+d]), cap = Math.min(Date.now() - t0 > 4000 ? 18 : 11, (best ? best.length : 32) - 1 - n1);
+        for (let k = lb; k <= cap && !stop; k++) if (phase2(a, b, d, k, last)) { best = path.slice(); path.length = n1; if (best.length <= good) stop = true; break; }
+        return;
+      }
+      if (late()) return;
+      for (let m = 0; m < 18; m++) {
+        const fc = (m / 3) | 0; if (blocked(fc, last)) continue;
+        const t2 = tw[t*18+m], f2 = fl[f*18+m], s2 = sl[s*18+m];
+        if (Math.max(pTS[t2*495+s2], pFS[f2*495+s2]) > left - 1) continue;
+        path.push(m); phase1(t2, f2, s2, left - 1, fc); path.pop();
+        if (stop) return;
+      }
+    }
+    const t = twistOf(start.co), f = flipOf(start.eo), s = sIdx[sliceMask(start.ep)];
+    for (let d = Math.max(pTS[t*495+s], pFS[f*495+s]); d <= 20 && !stop && (!best || d < best.length); d++) phase1(t, f, s, d, -9);
+    return best.map(m => NAMES[m]);
+  }
+  function apply(facelets, moves) {
+    let c = parse(facelets).cube; for (const m of moves) c = mul(c, MV[NAMES.indexOf(m)]); return toFacelets(c);
+  }
+  function random() {
+    const sh = n => { const a = []; for (let i = 0; i < n; i++) a.push(i); for (let i = n - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const c = ID(); c.cp = sh(8); c.ep = sh(12); let s = 0, e = 0;
+    for (let i = 0; i < 7; i++) s += c.co[i] = Math.random() * 3 | 0; c.co[7] = (3 - s % 3) % 3;
+    for (let i = 0; i < 11; i++) e ^= c.eo[i] = Math.random() * 2 | 0; c.eo[11] = e;
+    if (parity(c.cp) !== parity(c.ep)) [c.ep[0], c.ep[1]] = [c.ep[1], c.ep[0]];
+    return toFacelets(c);
+  }
+  return { parse, toFacelets, init, solve, apply, random, CF, EF, CC, EC, parity };
+}
+if (typeof module !== 'undefined') module.exports = cubeCore;
+</script>
+<script>
+// Bild -> Raster -> 54 Farbwerte -> gültiger Würfel.
+const Vision = (() => {
+  // Seiten-Reihenfolge U R F D L B entspricht beim üblichen Farbschema diesen Farben:
+  const COLORS = [
+    { id: 'W', name: 'Weiß', hex: '#f6f6f0' }, { id: 'R', name: 'Rot', hex: '#c8102e' }, { id: 'G', name: 'Grün', hex: '#009b48' },
+    { id: 'Y', name: 'Gelb', hex: '#ffd500' }, { id: 'O', name: 'Orange', hex: '#ff6a00' }, { id: 'B', name: 'Blau', hex: '#0051ba' }];
+  function lab([r, g, b]) {
+    const l = v => { v /= 255; return v > .04045 ? ((v + .055) / 1.055) ** 2.4 : v / 12.92; };
+    r = l(r); g = l(g); b = l(b);
+    const f = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+    const x = f((.4124*r + .3576*g + .1805*b) / .9505), y = f(.2126*r + .7152*g + .0722*b), z = f((.0193*r + .1192*g + .9505*b) / 1.089);
+    return [116*y - 16, 500*(x - y), 200*(y - z)];
+  }
+  const dist = (p, q) => Math.hypot((p[0]-q[0]) * .45, p[1]-q[1], p[2]-q[2]);   // Helligkeit zählt weniger (Schatten)
+  const REF = COLORS.map(c => lab([1,3,5].map(i => parseInt(c.hex.slice(i, i+2), 16))));
+
+  // Ungarische Methode: a[zeile][spalte] = Kosten, liefert spalte je zeile
+  function hungarian(a) {
+    const n = a.length, u = Array(n+1).fill(0), v = Array(n+1).fill(0), p = Array(n+1).fill(0), way = Array(n+1).fill(0);
+    for (let i = 1; i <= n; i++) {
+      p[0] = i; let j0 = 0; const min = Array(n+1).fill(Infinity), used = Array(n+1).fill(false);
+      do {
+        used[j0] = true; const i0 = p[j0]; let d = Infinity, j1 = 0;
+        for (let j = 1; j <= n; j++) if (!used[j]) {
+          const c = a[i0-1][j-1] - u[i0] - v[j]; if (c < min[j]) { min[j] = c; way[j] = j0; } if (min[j] < d) { d = min[j]; j1 = j; }
+        }
+        for (let j = 0; j <= n; j++) if (used[j]) { u[p[j]] += d; v[j] -= d; } else min[j] -= d;
+        j0 = j1;
+      } while (p[j0]);
+      do { const j1 = way[j0]; p[j0] = p[j1]; j0 = j1; } while (j0);
+    }
+    const r = []; for (let j = 1; j <= n; j++) r[p[j]-1] = j - 1; return r;
+  }
+  const perms = a => a.length < 2 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i+1)]).map(p => [x, ...p]));
+  const PERMS = perms([0,1,2,3,4,5]);
+
+  // Je Farbe genau 9 Felder; Referenzfarben starten bei den Mittelsteinen und werden nachgezogen.
+  function classify(rgb) {
+    const L = rgb.map(lab); let refs = [0,1,2,3,4,5].map(f => L[f*9+4]), lbl, D;
+    for (let it = 0; it < 6; it++) {
+      D = L.map(p => refs.map(r => dist(p, r)));
+      const a = D.map((d, i) => { const row = []; for (let c = 0; c < 6; c++) for (let k = 0; k < 9; k++) row.push(i % 9 === 4 ? (c === (i/9|0) ? 0 : 1e4) : d[c]); return row; });
+      const next = hungarian(a).map(j => j / 9 | 0);
+      if (lbl && next.every((x, i) => x === lbl[i])) break;
+      lbl = next;
+      refs = refs.map((_, c) => { const m = L.filter((_, i) => lbl[i] === c); return [0,1,2].map(k => { const s = m.map(p => p[k]).sort((x, y) => x - y); return (s[3] + s[4] + s[5]) / 3; }); });
+    }
+    return { lbl, D, refs };
+  }
+  function namesFor(refs) {
+    let best = null, bc = Infinity;
+    for (const p of PERMS) { let c = p.every((x, i) => x === i) ? -12 : 0; for (let i = 0; i < 6; i++) c += dist(refs[i], REF[p[i]]); if (c < bc) { bc = c; best = p; } }
+    return best;                                     // names[foto] = Farbindex
+  }
+  const rotIdx = k => { let a = [0,1,2,3,4,5,6,7,8]; for (; k > 0; k--) a = a.map((_, i) => a[(2 - i % 3) * 3 + (i / 3 | 0)]); return a; };
+  const ROT = [0,1,2,3].map(rotIdx);                 // k Vierteldrehungen im Uhrzeigersinn
+
+  function searchRot(core, lbl, order) {             // order[slot] = foto
+    const slotOf = []; order.forEach((ph, s) => slotOf[ph] = s);
+    const found = new Map(), f = Array(54);
+    for (let n = 0; n < 4096; n++) {
+      let moved = 0;
+      for (let s = 0; s < 6; s++) { const k = n >> (2*s) & 3; if (k) moved++; for (let i = 0; i < 9; i++) f[s*9+i] = slotOf[lbl[order[s]*9 + ROT[k][i]]]; }
+      if (!core.parse(f).cube) continue;
+      const key = f.join(''); if (!found.has(key) || found.get(key).moved > moved) found.set(key, { f: f.slice(), rot: [0,1,2,3,4,5].map(s => n >> (2*s) & 3), moved });
+    }
+    return [...found.values()].sort((a, b) => a.moved - b.moved);
+  }
+  // Günstigster gültiger Würfel, wenn einzelne Farben falsch erkannt wurden
+  function pieceFit(core, D) {
+    const fit = (FA, CO, n) => {
+      const cost = FA.map(t => CO.map(col => { const o = []; for (let k = 0; k < n; k++) { let c = 0; for (let j = 0; j < n; j++) c += D[t[(j+k) % n]][col[j]]; o.push(c); } return o; }));
+      const as = hungarian(cost.map(r => r.map(o => Math.min(...o)))), or = as.map((p, i) => cost[i][p].indexOf(Math.min(...cost[i][p])));
+      return { cost, as, or };
+    };
+    const c = fit(core.CF, core.CC, 3), e = fit(core.EF, core.EC, 2);
+    const swap = x => { let b = [Infinity]; const n = x.as.length; for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) { const d = Math.min(...x.cost[i][x.as[j]]) + Math.min(...x.cost[j][x.as[i]]) - Math.min(...x.cost[i][x.as[i]]) - Math.min(...x.cost[j][x.as[j]]); if (d < b[0]) b = [d, i, j]; } return b; };
+    if (core.parity(c.as) !== core.parity(e.as)) {
+      const a = swap(c), b = swap(e), x = a[0] < b[0] ? c : e, [, i, j] = a[0] < b[0] ? a : b;
+      [x.as[i], x.as[j]] = [x.as[j], x.as[i]]; for (const k of [i, j]) x.or[k] = x.cost[k][x.as[k]].indexOf(Math.min(...x.cost[k][x.as[k]]));
+    }
+    const fix = (x, n) => { const s = x.or.reduce((a, b) => a + b) % n; if (!s) return; let b = [Infinity]; x.or.forEach((o, i) => { const k = (o + n - s) % n, d = x.cost[i][x.as[i]][k] - x.cost[i][x.as[i]][o]; if (d < b[0]) b = [d, i, k]; }); x.or[b[1]] = b[2]; };
+    fix(c, 3); fix(e, 2);
+    return core.toFacelets({ cp: c.as, co: c.or, ep: e.as, eo: e.or });
+  }
+
+  // photos[slot] = 9 RGB-Werte. Ergebnis: labels (54), names (Farbe je Seite), doubt (unsichere Felder), place, note
+  function resolve(core, photos) {
+    const { lbl, D, refs } = classify(photos.flat()), names = namesFor(refs), same = [0,1,2,3,4,5];
+    const unsure = i => { if (i % 9 === 4) return false; const o = D[i][lbl[i]], r = Math.min(...D[i].filter((_, c) => c !== lbl[i])); return o / (r + 1e-6) > .72; };
+    const doubt = lbl.map((_, i) => unsure(i));
+    const done = (labels, nm, db, place, note, ok = true) => ({ labels, names: nm, doubt: db, place, note, ok });
+    const keep = same.map(s => ({ photo: s, rot: 0 }));
+    if (core.parse(lbl).cube) return done(lbl, names, doubt, keep, '');
+    const byName = same.map(s => names.indexOf(s));  // Foto, dessen Mitte die Farbe von Seite s hat
+    for (const order of [same, byName]) {
+      const hit = searchRot(core, lbl, order);
+      if (!hit.length) continue;
+      const h = hit[0], place = same.map(s => ({ photo: order[s], rot: h.rot[s] }));
+      const db = same.flatMap(s => ROT[h.rot[s]].map(i => doubt[order[s]*9 + i]));
+      return done(h.f, order.map(p => names[p]), db, place, hit.length > 1 ? 'ambiguous' : 'turned');
+    }
+    const g = pieceFit(core, D), diff = g.map((x, i) => x !== lbl[i]);
+    if (core.parse(g).cube && diff.filter(Boolean).length <= 6) return done(g, names, diff, keep, 'guessed');
+    const P = photos.map(f => f.map(lab)), twin = [];   // gleiches 9er-Muster in beliebiger Drehung?
+    for (const a of same) for (const b of same) if (a < b && ROT.some(t => t.reduce((n, j, i) => n + dist(P[a][i], P[b][j]), 0) / 9 < 18)) twin.push(a, b);
+    return Object.assign(done(lbl, names, doubt, keep, 'broken', false), { twin: twin.slice(0, 2) });
+  }
+
+  // ---- Geometrie: Einheitsquadrat -> Viereck (TL, TR, BR, BL) ----
+  function homography(q) {
+    const [a, b, c, d] = q, dx1 = b[0]-c[0], dx2 = d[0]-c[0], sx = a[0]-b[0]+c[0]-d[0], dy1 = b[1]-c[1], dy2 = d[1]-c[1], sy = a[1]-b[1]+c[1]-d[1];
+    const den = dx1*dy2 - dx2*dy1 || 1e-9, g = (sx*dy2 - dx2*sy) / den, h = (dx1*sy - sx*dy1) / den;
+    const m = [b[0]-a[0]+g*b[0], d[0]-a[0]+h*d[0], a[0], b[1]-a[1]+g*b[1], d[1]-a[1]+h*d[1], a[1], g, h];
+    return (u, v) => { const w = m[6]*u + m[7]*v + 1; return [(m[0]*u + m[1]*v + m[2]) / w, (m[3]*u + m[4]*v + m[5]) / w]; };
+  }
+  function sample(img, q) {                          // img = ImageData
+    const H = homography(q), out = [], N = 11;
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+      const ch = [[], [], []];
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+        const [x, y] = H((c + .27 + .46*i/(N-1)) / 3, (r + .27 + .46*j/(N-1)) / 3), X = Math.round(x), Y = Math.round(y);
+        if (X < 0 || Y < 0 || X >= img.width || Y >= img.height) continue;
+        const k = (Y*img.width + X) * 4; ch[0].push(img.data[k]); ch[1].push(img.data[k+1]); ch[2].push(img.data[k+2]);
+      }
+      out.push(ch.map(a => a.length ? a.sort((x, y) => x - y)[a.length >> 1] : 128));
+    }
+    return out;
+  }
+  function shrink(img, max) {                        // Blockmittel
+    const f = Math.max(1, Math.max(img.width, img.height) / max), w = Math.floor(img.width / f), h = Math.floor(img.height / f), px = new Float32Array(w*h*3);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const x0 = Math.floor(x*f), x1 = Math.max(x0+1, Math.floor((x+1)*f)), y0 = Math.floor(y*f), y1 = Math.max(y0+1, Math.floor((y+1)*f)); let r = 0, g = 0, b = 0, n = 0;
+      for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) { const k = (j*img.width + i)*4; r += img.data[k]; g += img.data[k+1]; b += img.data[k+2]; n++; }
+      const o = (y*w + x)*3; px[o] = r/n; px[o+1] = g/n; px[o+2] = b/n;
+    }
+    return { w, h, px, f };
+  }
+  function edges({ w, h, px }) {
+    const g = new Float32Array(w*h);
+    for (let y = 1; y < h-1; y++) for (let x = 1; x < w-1; x++) { let m = 0; for (let c = 0; c < 3; c++) { const k = (y*w + x)*3 + c, a = px[k+3] - px[k-3], b = px[k+3*w] - px[k-3*w]; m = Math.max(m, Math.hypot(a, b)); } g[y*w+x] = Math.min(1, m / 90); }
+    return g;
+  }
+  // Bewertet ein Raster: Kanten auf den Gitterlinien, Ruhe in den Feldern
+  function gridScore(g, w, h, q) {
+    const H = homography(q), at = (u, v) => { const [x, y] = H(u, v), X = Math.round(x), Y = Math.round(y); return X < 1 || Y < 1 || X >= w-1 || Y >= h-1 ? 0 : g[Y*w + X]; };
+    let line = 0, inner = 0; const e = .02;
+    for (let l = 0; l < 4; l++) for (let s = 0; s < 3; s++) {
+      let a = 0, b = 0;
+      for (let i = 0; i < 6; i++) { const t = (s + .2 + .12*i) / 3, p = l / 3; a += Math.max(at(p-e, t), at(p, t), at(p+e, t)); b += Math.max(at(t, p-e), at(t, p), at(t, p+e)); }
+      line += Math.sqrt(a / 6) + Math.sqrt(b / 6);
+    }
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) inner += at((c + .24 + .173*i) / 3, (r + .24 + .173*j) / 3);
+    return line / 24 - 1.3 * inner / 144;
+  }
+  function refine(g, w, h, q, step, limit = Infinity) {
+    let best = gridScore(g, w, h, q); const q0 = q.map(p => p.slice()); q = q0.map(p => p.slice());
+    for (let s = step; s >= .5; s /= 2) for (let it = 0, hit = true; hit && it < 12; it++) {
+      hit = false;
+      const tries = []; for (const d of [-s, s]) { for (let i = 0; i < 4; i++) for (const k of [0, 1]) tries.push([[i, k, d]]); for (const k of [0, 1]) tries.push([0,1,2,3].map(i => [i, k, d])); }
+      for (const t of tries) {
+        for (const [i, k, d] of t) q[i][k] += d;
+        const v = t.some(([i, k]) => Math.abs(q[i][k] - q0[i][k]) > limit) ? -1 : gridScore(g, w, h, q);
+        if (v > best + 1e-4) { best = v; hit = true; } else for (const [i, k, d] of t) q[i][k] -= d;
+      }
+    }
+    return { q, score: best };
+  }
+  function detect(img, guide) {                      // guide: vorgegebenes Viereck (Live-Kamera), sonst freie Suche
+    const s = shrink(img, 180), { w, h } = s, g = edges(s), scale = q => q.map(p => p.map(v => (v + .5) * s.f));
+    if (guide) { const q = guide.map(p => p.map(v => v / s.f - .5)), r = refine(g, w, h, q, 4, w * .07); return { quad: r.score > .35 ? scale(r.q) : guide, found: r.score > .35 }; }
+    const m = Math.min(w, h), top = [];
+    for (let deg = -24; deg <= 24; deg += 8) {
+      const a = deg * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a);
+      for (let z = m * .3; z <= m; z *= 1.09) {
+        const st = Math.max(2, z / 22), r = z / 2;
+        for (let y = r * .9; y <= h - r * .9; y += st) for (let x = r * .9; x <= w - r * .9; x += st) {
+          const q = [[-r,-r],[r,-r],[r,r],[-r,r]].map(([i, j]) => [x + i*cs - j*sn, y + i*sn + j*cs]);
+          const v = quick(g, w, h, q) - Math.abs(deg) * .003; if (v > .2) top.push([v, q]);
+        }
+      }
+    }
+    top.sort((a, b) => b[0] - a[0]);
+    let best = null;
+    for (const [, q] of spread(top, m * .05).slice(0, 30)) { const r = refine(g, w, h, q, 4); r.score -= tilt(r.q) * .006; if (!best || r.score > best.score) best = r; }
+    const c = [img.width / 2, img.height / 2], r = Math.min(img.width, img.height) * .36;
+    return best && best.score > .42 ? { quad: scale(best.q), found: true } : { quad: [[-r,-r],[r,-r],[r,r],[-r,r]].map(p => [c[0]+p[0], c[1]+p[1]]), found: false };
+  }
+  // Menschen halten den Würfel ungefähr gerade: Schräglage kostet Punkte
+  const tilt = q => Math.abs(Math.atan2(q[1][1]-q[0][1] + q[2][1]-q[3][1], q[1][0]-q[0][0] + q[2][0]-q[3][0])) * 180 / Math.PI;
+  function spread(list, r) {                         // fast gleiche Kandidaten nur einmal
+    const out = []; for (const x of list) { if (out.length >= 30) break; if (out.every(o => Math.max(...o[1].map((p, i) => Math.hypot(p[0]-x[1][i][0], p[1]-x[1][i][1]))) > r)) out.push(x); } return out;
+  }
+  function quick(g, w, h, q) {                       // grobe, billige Variante für die Vorsuche
+    const [a, b, , d] = q, ux = b[0]-a[0], uy = b[1]-a[1], vx = d[0]-a[0], vy = d[1]-a[1];
+    const at = (u, v) => { const X = (a[0] + ux*u + vx*v + .5) | 0, Y = (a[1] + uy*u + vy*v + .5) | 0; return X < 1 || Y < 1 || X >= w-1 || Y >= h-1 ? 0 : g[Y*w + X]; };
+    let line = 0, inner = 0;
+    for (let l = 0; l < 4; l++) for (let s = 0; s < 3; s++) for (const o of [.35, .65]) { const t = (s + o) / 3, p = l / 3; line += Math.max(at(p-.015, t), at(p+.015, t)) + Math.max(at(t, p-.015), at(t, p+.015)); }
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) for (const [i, j] of [[.3,.3],[.7,.3],[.3,.7],[.7,.7],[.5,.5]]) inner += at((c+i)/3, (r+j)/3);
+    return line / 48 - inner / 45;
+  }
+  return { COLORS, ROT, resolve, classify, detect, sample, homography };
+})();
+if (typeof module !== 'undefined') module.exports = Vision;
+</script>
+<script>
+// Zeichnet den Würfel ohne Bibliothek auf ein Canvas. Zeichenreihenfolge exakt über Ebenen statt Tiefensortierung.
+const Cube3D = (() => {
+  const POS = []; for (let f = 0; f < 6; f++) for (let i = 0; i < 9; i++) { const r = i/3|0, c = i%3; POS.push([[c-1,1,r-1],[1,1-r,1-c],[c-1,1-r,1],[c-1,-1,1-r],[-1,1-r,c-1],[1-c,1-r,-1]][f]); }
+  const NORM = [[0,1,0],[1,0,0],[0,0,1],[0,-1,0],[-1,0,0],[0,0,-1]], AX = [1,0,2,1,0,2], SG = [1,1,1,-1,-1,-1];
+  const AT = {}; POS.forEach((p, i) => AT[p.join() + '|' + (i/9|0)] = i);
+  const rotAxis = (p, a, t) => { const c = Math.cos(t), s = Math.sin(t), [x, y, z] = p; return a === 0 ? [x, y*c - z*s, y*s + z*c] : a === 1 ? [x*c + z*s, y, z*c - x*s] : [x*c - y*s, x*s + y*c, z]; };
+  // Pfeil je Seite: Weg auf der gut sichtbaren Fläche, passend zur Drehung im Uhrzeigersinn
+  const ARROW = [[[1.3,1,1.56],[-1.3,1,1.56]], [[1,-1.3,1.56],[1,1.3,1.56]], [[-1.3,1.56,1],[1.3,1.56,1]], [[-1.3,-1,1.56],[1.3,-1,1.56]], [[-1,1.3,1.56],[-1,-1.3,1.56]], [[1.3,1.56,-1],[-1.3,1.56,-1]]];
+  function draw(cv, colors, view, turn) {            // turn = { face, angle, prime, arrow }
+    const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(3, devicePixelRatio || 1);
+    if (!w || !h) return;
+    if (cv.width !== Math.round(w*dpr) || cv.height !== Math.round(h*dpr)) { cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); }
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    const S = Math.min(w, h) * 1.72, DIST = 9.5;
+    const toView = p => rotAxis(rotAxis(p, 1, view.yaw), 0, view.pitch), cam = rotAxis(rotAxis([0,0,DIST], 0, -view.pitch), 1, -view.yaw);
+    g.fillStyle = '#0000001f'; g.beginPath(); g.ellipse(w/2, h/2 + S*.245, S*.24, S*.035, 0, 0, 7); g.fill();
+    const ax = turn ? AX[turn.face] : 1, lay = turn ? SG[turn.face] : 9, ang = turn ? -SG[turn.face] * turn.angle : 0;
+    const order = c => c > .5 ? [-1,0,1] : c < -.5 ? [1,0,-1] : [-1,1,0];
+    const others = [0,1,2].filter(a => a !== ax);
+    for (const s of order(cam[ax])) {
+      const a = s === lay ? ang : 0, lc = rotAxis(cam, ax, -a);
+      const P = p => { const v = toView(rotAxis(p, ax, a)), k = S / (DIST - v[2]); return [w/2 + v[0]*k, h/2 - v[1]*k]; };
+      const quad = (pts, col, lw) => { g.beginPath(); pts.forEach((p, i) => { const [x, y] = P(p); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); g.fillStyle = g.strokeStyle = col; g.lineWidth = lw; g.lineJoin = 'round'; g.stroke(); g.fill(); };
+      for (const i of order(lc[others[0]])) for (const j of order(lc[others[1]])) {
+        const c = []; c[ax] = s; c[others[0]] = i; c[others[1]] = j;
+        for (let f = 0; f < 6; f++) {
+          const A = AX[f], sg = SG[f]; if (lc[A]*sg <= c[A]*sg + .5) continue;
+          const [u, v] = [0,1,2].filter(x => x !== A), cor = r => [[-r,-r],[r,-r],[r,r],[-r,r]].map(([p, q]) => { const o = c.slice(); o[A] += sg*.5; o[u] += p; o[v] += q; return o; });
+          quad(cor(.5), '#141413', 1);
+          const id = c[A] === sg ? AT[c.join() + '|' + f] : undefined;
+          if (id !== undefined && colors[id]) quad(cor(.37), colors[id], S * .009);
+        }
+      }
+    }
+    if (turn && turn.arrow > 0) {
+      let [p, q] = ARROW[turn.face]; if (turn.prime) [p, q] = [q, p];
+      const P = (p) => { const v = toView(rotAxis(p, ax, ang)), k = S / (DIST - v[2]); return [w/2 + v[0]*k, h/2 - v[1]*k]; };
+      const d = q.map((x, i) => (x - p[i]) / 2.6), n = p.map(x => Math.abs(x) > 1.5 ? Math.sign(x) : 0), side = [d[1]*n[2]-d[2]*n[1], d[2]*n[0]-d[0]*n[2], d[0]*n[1]-d[1]*n[0]];
+      const m = (b, x, y) => P(b.map((v, i) => v + d[i]*x + side[i]*y));
+      const path = [m(p,0,.13), m(q,-.62,.13), m(q,-.62,.4), m(q,0,0), m(q,-.62,-.4), m(q,-.62,-.13), m(p,0,-.13)];
+      g.globalAlpha = turn.arrow; g.beginPath(); path.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath();
+      g.lineJoin = 'round'; g.lineWidth = S*.018; g.strokeStyle = '#141413'; g.stroke(); g.fillStyle = '#fff'; g.fill(); g.globalAlpha = 1;
+    }
+  }
+  return { draw };
+})();
+</script>
+<script>
+{
+const $ = id => document.getElementById(id), core = cubeCore(), C = Vision.COLORS, KEY = 'wuerfel-loeser-1';
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const same = [0,1,2,3,4,5], centre = i => i % 9 === 4, SLOT = ['oben','rechts','vorne','unten','links','hinten'];
+const SOLVED = Array.from({ length: 54 }, (_, i) => i / 9 | 0);
+// Aufnahme-Reihenfolge mit Blickwinkel des Hilfswürfels
+const Q = Math.PI / 2, STEPS = [
+  { s: 2, yaw: 0, pitch: 0, how: 'Halte den Würfel so: grüne Mitte zu dir, weiße Mitte oben.' },
+  { s: 1, yaw: -Q, pitch: 0, how: 'Dreh den ganzen Würfel nach links. Weiß bleibt oben, Rot schaut zu dir.' },
+  { s: 5, yaw: -2*Q, pitch: 0, how: 'Nochmal nach links drehen. Weiß bleibt oben, Blau schaut zu dir.' },
+  { s: 4, yaw: -3*Q, pitch: 0, how: 'Nochmal nach links drehen. Weiß bleibt oben, Orange schaut zu dir.' },
+  { s: 0, yaw: -4*Q, pitch: Q, how: 'Zurück zu Grün, dann nach vorne kippen: Weiß schaut zu dir, Grün ist unten.' },
+  { s: 3, yaw: -4*Q, pitch: -Q, how: 'Jetzt nach hinten kippen: Gelb schaut zu dir, Grün ist oben.' }];
+const TEXT = {
+  U: ['Obere Ebene nach links', 'Obere Ebene nach rechts'], D: ['Untere Ebene nach rechts', 'Untere Ebene nach links'],
+  R: ['Rechte Seite nach oben', 'Rechte Seite nach unten'], L: ['Linke Seite nach unten', 'Linke Seite nach oben'],
+  F: ['Vorderseite im Uhrzeigersinn', 'Vorderseite gegen den Uhrzeigersinn'], B: ['Hintere Ebene oben nach links', 'Hintere Ebene oben nach rechts'] };
+const HALF = { U: 'Obere Ebene', D: 'Untere Ebene', R: 'Rechte Seite', L: 'Linke Seite', F: 'Vorderseite', B: 'Hintere Ebene' };
+
+const fresh = () => ({ mode: 'scan', photos: Array(6).fill(null), target: 0, labels: null, names: same.slice(), doubt: [], note: '', sel: 2, paint: 0, moves: null, base: null, step: 0 });
+let S = fresh(), undo = [], pics = Array(6).fill(null), shot = null, stream = null, busy = false;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const hex = l => l == null ? null : C[S.names[l]].hex, rgb = c => `rgb(${c.map(Math.round)})`, nameOf = s => C[S.names[s]].name;
+const adj = s => ['Weiße', 'Rote', 'Grüne', 'Gelbe', 'Orange', 'Blaue'][s];
+const say = (t, info) => { $('msg').hidden = !t; $('msg').textContent = t || ''; $('msg').className = info ? 'info' : ''; };
+
+// ---- 3D-Bühne ----
+const view = { yaw: -.55, pitch: .5 }, goal = { yaw: -.55, pitch: .5 }; let turn = null, anim = null, raf = 0;
+function colours() {
+  if (S.mode === 'scan') return SOLVED.map((f, i) => S.photos[f] ? rgb(S.photos[f][i % 9]) : centre(i) ? C[f].hex : '#454540');
+  if (S.mode === 'check') return S.labels.map(hex);
+  const n = anim ? S.step - 1 : S.step; return core.apply(S.base, S.moves.slice(0, n)).map(hex);
+}
+let cols = [];
+function tick(now) {
+  raf = 0; let more = false;
+  for (const k of ['yaw', 'pitch']) { const d = goal[k] - view[k]; if (Math.abs(d) > .002) { view[k] += calm ? d : d * .14; more = true; } else view[k] = goal[k]; }
+  if (anim) {
+    anim.t0 ??= now; const t = now - anim.t0, half = anim.mv[1] === '2', dur = half ? 900 : 650, p = Math.min(1, Math.max(0, (t - 650) / dur)), e = p*p*(3 - 2*p);
+    const prime = anim.mv[1] === "'";
+    turn = { face: 'URFDLB'.indexOf(anim.mv[0]), angle: calm ? 0 : e * Q * (half ? 2 : prime ? -1 : 1), prime, arrow: 1 };
+    if (p >= 1 && !calm) { anim = null; turn = null; cols = colours(); } else if (!calm) more = true;
+  } else turn = null;
+  Cube3D.draw($('cube'), cols, view, turn);
+  if (more) wake();
+}
+function wake() { if (!raf) raf = requestAnimationFrame(tick); }
+function redraw() { cols = colours(); wake(); }
+function look(yaw, pitch) { const r = Math.PI*2; goal.pitch = pitch; goal.yaw = yaw + Math.round((view.yaw - yaw) / r) * r; wake(); }
+function faceView(slot) { const st = STEPS.find(x => x.s === slot), side = !st.pitch; look(st.yaw - (side ? .38 : .18), side ? .34 : st.pitch * .76); }
+{ let last = null; const c = $('cube');
+  c.onpointerdown = e => { last = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); };
+  c.onpointermove = e => { if (!last) return; goal.yaw = view.yaw += (e.clientX - last[0]) * .01; goal.pitch = view.pitch = Math.max(-1.5, Math.min(1.5, view.pitch + (e.clientY - last[1]) * .01)); last = [e.clientX, e.clientY]; wake(); };
+  c.onpointerup = c.onpointercancel = () => last = null; }
+
+// ---- Foto zuschneiden ----
+const cvShot = $('shot'); let fit = null, grab = -1;
+function drawShot() {
+  if (!shot) return; const w = cvShot.clientWidth, h = cvShot.clientHeight, d = Math.min(3, devicePixelRatio || 1); if (!w) return;
+  cvShot.width = w*d; cvShot.height = h*d; const g = cvShot.getContext('2d'); g.scale(d, d);
+  const pad = 14, k = Math.min((w - 2*pad) / shot.cv.width, (h - 2*pad) / shot.cv.height); fit = { k, x: (w - shot.cv.width*k) / 2, y: (h - shot.cv.height*k) / 2 };
+  g.drawImage(shot.cv, fit.x, fit.y, shot.cv.width*k, shot.cv.height*k); grid(g, shot.quad.map(toScreen), shot.rgb, true);
+}
+const toScreen = ([x, y]) => [fit.x + x*fit.k, fit.y + y*fit.k];
+function grid(g, q, cells, handles) {
+  const H = Vision.homography(q), line = (a, b) => { g.beginPath(); g.moveTo(...H(...a)); g.lineTo(...H(...b)); g.stroke(); };
+  for (const [col, lw] of [['#141413', 5], ['#fff', 2]]) { g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; for (let i = 0; i < 4; i++) { line([0, i/3], [1, i/3]); line([i/3, 0], [i/3, 1]); } }
+  cells?.forEach((c, i) => { g.beginPath(); g.arc(...H((i%3 + .5)/3, ((i/3|0) + .5)/3), 8, 0, 7); g.fillStyle = rgb(c); g.strokeStyle = '#fff'; g.lineWidth = 3; g.fill(); g.stroke(); });
+  if (handles) q.forEach(p => { g.beginPath(); g.arc(...p, 11, 0, 7); g.fillStyle = '#ffd21f'; g.strokeStyle = '#141413'; g.lineWidth = 3; g.fill(); g.stroke(); });
+}
+cvShot.onpointerdown = e => { if (!shot || !fit) return; const r = cvShot.getBoundingClientRect(), p = [e.clientX - r.left, e.clientY - r.top]; const d = shot.quad.map(q => { const s = toScreen(q); return Math.hypot(s[0]-p[0], s[1]-p[1]); }), m = Math.min(...d); grab = m < 48 ? d.indexOf(m) : 4; shot.from = p; cvShot.setPointerCapture(e.pointerId); };
+cvShot.onpointermove = e => {
+  if (grab < 0 || !shot) return; const r = cvShot.getBoundingClientRect(), p = [e.clientX - r.left, e.clientY - r.top], dx = (p[0]-shot.from[0]) / fit.k, dy = (p[1]-shot.from[1]) / fit.k; shot.from = p;
+  const clamp = ([x, y]) => [Math.max(0, Math.min(shot.cv.width, x)), Math.max(0, Math.min(shot.cv.height, y))];
+  shot.quad = shot.quad.map((q, i) => i === grab || grab === 4 ? clamp([q[0]+dx, q[1]+dy]) : q); shot.rgb = Vision.sample(shot.img, shot.quad); drawShot(); };
+cvShot.onpointerup = cvShot.onpointercancel = () => grab = -1;
+
+function analyse(src, w, h, guide) {
+  const k = Math.min(1, 1000 / Math.max(w, h)), cv = document.createElement('canvas'); cv.width = Math.round(w*k); cv.height = Math.round(h*k);
+  const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0, cv.width, cv.height);
+  const img = g.getImageData(0, 0, cv.width, cv.height), r = Vision.detect(img, guide && guide.map(p => p.map(v => v*k)));
+  return { cv, img, quad: r.quad, found: r.found, rgb: Vision.sample(img, r.quad) };
+}
+async function fromFile(file) {
+  const url = URL.createObjectURL(file), im = new Image();
+  try { im.src = url; await im.decode(); return analyse(im, im.naturalWidth, im.naturalHeight); } finally { URL.revokeObjectURL(url); }
+}
+const slotNow = () => STEPS[S.target].s;
+function store(slot, s) { S.photos[slot] = s.rgb; pics[slot] = s; S.labels = null; S.moves = null; }
+function advance() {
+  shot = null; const n = STEPS.findIndex(x => !S.photos[x.s]);
+  if (n >= 0) { S.target = n; show(); return; }
+  stopCam(); recognise();
+}
+function recognise() {
+  const r = Vision.resolve(core, S.photos), old = S.photos, op = pics;
+  S.photos = r.place.map(p => Vision.ROT[p.rot].map(i => old[p.photo][i])); pics = r.place.map(p => p.rot ? null : op[p.photo]);
+  Object.assign(S, { labels: r.labels, names: r.names, doubt: r.doubt, note: r.note, mode: 'check', moves: null }); undo = [];
+  const first = S.doubt.indexOf(true); S.sel = first >= 0 ? first / 9 | 0 : 2;
+  if (r.twin?.length) { S.sel = r.twin[1]; say(`Die Fotos für ${r.twin.map(s => C[s].name).join(' und ')} zeigen offenbar dieselbe Seite. Fotografiere eine davon neu.`); }
+  show();
+}
+async function files(list) {
+  list = [...list]; if (!list.length || busy) return; busy = true; say('Foto wird ausgewertet …', true); await new Promise(r => setTimeout(r, 30));
+  try {
+    if (list.length === 1) { shot = await fromFile(list[0]); say(shot.found ? '' : 'Den Würfel habe ich nicht sicher gefunden. Zieh die gelben Ecken auf die Ecken der Seite.'); show(true); return; }
+    let miss = 0; const free = STEPS.map(x => x.s).filter(s => !S.photos[s]); let slots = free.length >= list.length ? free : STEPS.map(x => x.s);
+    for (const f of list.slice(0, slots.length)) { const s = await fromFile(f); if (!s.found) miss++; store(slots.shift(), s); }
+    say(''); advance(); if (miss) say(`Bei ${miss} ${miss === 1 ? 'Foto' : 'Fotos'} war das Raster unsicher. Tippe unter „Scannen“ auf die Seite, um es nachzuziehen.`);
+  } catch { say('Dieses Bild lässt sich nicht öffnen. Bitte ein anderes Foto nehmen (JPEG oder PNG).'); }
+  finally { busy = false; }
+}
+
+// ---- Live-Kamera ----
+const video = $('video'); let liveRaf = 0;
+const live = document.createElement('canvas'); live.id = 'overlay'; live.style.pointerEvents = 'none'; live.hidden = true; $('stage').append(live);
+const guideFor = (w, h) => { const r = Math.min(w, h) * .37; return [[-r,-r],[r,-r],[r,r],[-r,r]].map(([x, y]) => [w/2 + x, h/2 + y]); };
+async function startCam() {
+  say('');
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false }); }
+  catch { $('btn-live').hidden = true; say('Die Live-Kamera ist hier nicht verfügbar. „Foto aufnehmen“ funktioniert trotzdem. Falls die Seite neu lädt, sind deine Scans noch da.'); return; }
+  shot = null; video.srcObject = stream; await video.play().catch(() => {}); show(); liveLoop();
+}
+function stopCam() { stream?.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; cancelAnimationFrame(liveRaf); }
+let small = document.createElement('canvas'), lastS = 0, liveRgb = null;
+function liveLoop(t = 0) {
+  if (!stream) return; liveRaf = requestAnimationFrame(liveLoop); const vw = video.videoWidth, vh = video.videoHeight; if (!vw || t - lastS < 120) return; lastS = t;
+  const w = live.clientWidth, h = live.clientHeight, d = Math.min(3, devicePixelRatio || 1); live.width = w*d; live.height = h*d;
+  small.width = 200; small.height = Math.round(200*vh/vw); const sg = small.getContext('2d', { willReadFrequently: true }); sg.drawImage(video, 0, 0, 200, small.height);
+  liveRgb = Vision.sample(sg.getImageData(0, 0, 200, small.height), guideFor(200, small.height));
+  const k = Math.min(w/vw, h/vh), g = live.getContext('2d'); g.scale(d, d); grid(g, guideFor(vw, vh).map(([x, y]) => [(w - vw*k)/2 + x*k, (h - vh*k)/2 + y*k]), liveRgb);
+}
+function snap() { const w = video.videoWidth, h = video.videoHeight; if (!w) return; store(slotNow(), analyse(video, w, h, guideFor(w, h))); navigator.vibrate?.(30); advance(); }
+
+// ---- Prüfen ----
+const ERR = {
+  piece: 'Einige Steine gibt es so nicht. Vergleiche die mit ? markierten Felder mit deinem Würfel.',
+  twist: 'So ist der Würfel nicht lösbar: Ein Eckstein wäre verdreht. Prüfe die Farben der Ecken. Stimmen sie, wurde dein Würfel falsch zusammengesetzt.',
+  flip: 'So ist der Würfel nicht lösbar: Ein Kantenstein wäre gekippt. Prüfe die Farben der Kanten. Stimmen sie, wurde dein Würfel falsch zusammengesetzt.',
+  parity: 'So ist der Würfel nicht lösbar: Zwei Steine wären vertauscht. Prüfe die Farben. Stimmen sie, wurde dein Würfel falsch zusammengesetzt.' };
+const NOTE = { turned: 'Einige Fotos waren verdreht oder vertauscht. Ich habe sie passend sortiert.', ambiguous: 'Einige Fotos waren verdreht, und mehrere Anordnungen sind möglich. Bitte genau mit deinem Würfel vergleichen.', guessed: 'Die mit ? markierten Farben habe ich aus den übrigen Steinen erschlossen. Bitte vergleichen.' };
+const f9 = (cell, mark) => `<span class="f9">${same.concat(6,7,8).map(i => `<i${mark?.(i) ? ' class="q"' : ''} style="background:${cell(i) || ''}"></i>`).join('')}</span>`;
+function drawCheck() {
+  const p = core.parse(S.labels), marks = new Set(p.cells || S.doubt.flatMap((d, i) => d ? [i] : []));
+  let hint = p.cube ? (NOTE[S.note] || (marks.size ? 'Bei den Feldern mit ? war die Farbe knapp. Schau dort kurz hin.' : 'Alles passt zusammen. Vergleiche kurz mit deinem Würfel.')) : ERR[p.error];
+  if (p.error === 'count') { const off = p.counts.map((n, l) => n === 9 ? '' : `${nameOf(l)} ${n}-mal`).filter(Boolean); hint = `Jede Farbe muss genau 9-mal vorkommen. Jetzt: ${off.join(', ')}.`; }
+  $('check-hint').textContent = hint; $('btn-solve').disabled = !p.cube;
+  const place = { 0: '1/2', 4: '2/1', 2: '2/2', 1: '2/3', 5: '2/4', 3: '3/2' };
+  $('net').innerHTML = [0,4,2,1,5,3].map(s => `<button data-s="${s}" style="grid-area:${place[s]}" ${s === S.sel ? 'aria-current="true"' : ''} aria-label="Seite ${SLOT[s]}, Mitte ${nameOf(s)}">${f9(i => hex(S.labels[s*9+i]), i => marks.has(s*9+i))}</button>`).join('');
+  $('big').setAttribute('aria-label', 'Seite ' + SLOT[S.sel]);
+  $('big').innerHTML = [0,1,2,3,4,5,6,7,8].map(i => { const k = S.sel*9 + i; return `<button data-k="${k}" ${i === 4 ? 'disabled' : ''} class="${marks.has(k) ? 'q' : ''}" style="background:${hex(S.labels[k])}" aria-label="Feld ${i+1}: ${nameOf(S.labels[k])}"></button>`; }).join('');
+  $('palette').innerHTML = same.map(l => `<button data-l="${l}" aria-pressed="${l === S.paint}" aria-label="${nameOf(l)}" style="background:${hex(l)}"></button>`).join('');
+  $('btn-undo').disabled = !undo.length; $('btn-again').hidden = !S.photos[S.sel];
+}
+const change = fn => { undo.push(JSON.stringify([S.labels, S.doubt])); fn(); S.moves = null; S.note = ''; show(); };
+$('net').onclick = e => { const b = e.target.closest('button'); if (b) { S.sel = +b.dataset.s; show(); } };
+$('palette').onclick = e => { const b = e.target.closest('button'); if (b) { S.paint = +b.dataset.l; show(); } };
+$('big').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) change(() => { S.labels[b.dataset.k] = S.paint; S.doubt[b.dataset.k] = false; }); };
+$('btn-undo').onclick = () => { [S.labels, S.doubt] = JSON.parse(undo.pop()); S.moves = null; show(); };
+$('btn-turn').onclick = () => change(() => { for (const k of ['labels', 'doubt']) { const o = S[k].slice(S.sel*9, S.sel*9 + 9); Vision.ROT[1].forEach((j, i) => S[k][S.sel*9 + i] = o[j]); } });
+$('btn-again').onclick = () => { S.target = STEPS.findIndex(x => x.s === S.sel); S.mode = 'scan'; say(''); show(); };
+
+// ---- Lösen ----
+let worker = null, wait = {}, nr = 0;
+try { worker = new Worker(URL.createObjectURL(new Blob([`const c=(${cubeCore})();c.init();onmessage=e=>{let r;try{r=c.solve(e.data.f)}catch(x){r=null}postMessage({id:e.data.id,r})}`], { type: 'text/javascript' })));
+  worker.onmessage = e => { wait[e.data.id]?.(e.data.r); delete wait[e.data.id]; };
+  worker.onerror = () => { worker = null; for (const k in wait) wait[k](undefined); wait = {}; }; } catch { worker = null; }
+async function compute() {
+  if (busy) return; busy = true; $('btn-solve').textContent = 'Rechne …'; $('btn-solve').disabled = true; const f = S.labels.slice();
+  let r = worker && await new Promise(ok => { const id = ++nr; wait[id] = ok; worker.postMessage({ id, f }); });
+  if (!r) { await new Promise(x => setTimeout(x, 40)); r = core.solve(f); }
+  busy = false; $('btn-solve').textContent = 'Lösung berechnen';
+  if (S.mode === 'check') { Object.assign(S, { moves: r, base: f, step: 0, mode: 'solve' }); show(); }
+}
+function go(n, play) { S.step = Math.max(0, Math.min(S.moves.length, n)); anim = play && S.step ? { mv: S.moves[S.step-1] } : null; if (play) look(-.55, .5); show(true); }
+function drawSolve() {
+  const n = S.moves.length, i = S.step, m = S.moves[i-1], end = i === n;
+  $('move').hidden = !m; $('move').textContent = m || '';
+  if (!m) { $('move-text').textContent = n ? `${nameOf(2)} zu dir, ${nameOf(0)} oben` : 'Schon gelöst'; $('move-sub').textContent = n ? `${n} Züge bis zur Lösung. Behalte diese Haltung die ganze Zeit bei.` : 'Hier gibt es nichts mehr zu drehen.'; }
+  else { $('move-text').textContent = m[1] === '2' ? HALF[m[0]] + ' halb herum (180°)' : TEXT[m[0]][m[1] ? 1 : 0];
+    $('move-sub').textContent = end ? 'Letzter Zug. Danach ist dein Würfel gelöst!' : `Zug ${i} von ${n}. ${nameOf(2)} zu dir, ${nameOf(0)} oben.`; }
+  $('btn-prev').disabled = !i; $('btn-replay').disabled = !i; $('btn-next').disabled = end; $('btn-next').textContent = !n || (end && n) ? 'Fertig' : i ? 'Gedreht, weiter' : 'Los geht’s';
+  $('moves').innerHTML = S.moves.map((x, k) => `<button data-n="${k+1}" class="${k+1 < i ? 'past' : ''}" ${k+1 === i ? 'aria-current="step"' : ''}>${x}</button>`).join('');
+}
+$('btn-solve').onclick = compute; $('btn-next').onclick = () => go(S.step + 1, true); $('btn-prev').onclick = () => go(S.step - 1, true); $('btn-replay').onclick = () => go(S.step, true);
+$('moves').onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.n, true); };
+addEventListener('keydown', e => { if (S.mode !== 'solve') return; if (e.key === 'ArrowRight' && S.step < S.moves.length) go(S.step + 1, true); if (e.key === 'ArrowLeft' && S.step) go(S.step - 1, true); });
+
+// ---- Scannen ----
+function drawScan() {
+  const st = STEPS[S.target], have = S.photos.filter(Boolean).length;
+  $('scan-title').textContent = shot ? 'Liegt das Raster richtig?' : adj(st.s) + ' Seite';
+  $('scan-hint').textContent = shot ? 'Jeder Punkt soll in der Mitte eines Feldes liegen. Zieh sonst die gelben Ecken zurecht.' : stream ? st.how + ' Seite ins Raster halten, dann auslösen.' : st.how;
+  $('faces').innerHTML = STEPS.map((x, i) => `<button data-i="${i}" ${i === S.target ? 'aria-current="true"' : ''} aria-label="${adj(x.s)} Seite${S.photos[x.s] ? ', aufgenommen' : ''}">${f9(k => S.photos[x.s] ? rgb(S.photos[x.s][k]) : k === 4 ? C[x.s].hex : '')}${C[x.s].name}</button>`).join('');
+  $('scan-start').hidden = !!(stream || shot); $('scan-live').hidden = !stream; $('scan-adjust').hidden = !shot; $('btn-reset').hidden = !have && !S.labels;
+}
+$('faces').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.target = +b.dataset.i; const s = slotNow(); say(''); shot = !stream && pics[s] ? { ...pics[s] } : null; show(); };
+$('btn-photo').onclick = () => $('in-photo').click(); $('btn-gallery').onclick = () => $('in-gallery').click();
+$('btn-retry').onclick = () => { shot = null; say(''); show(); $('in-photo').click(); };
+$('btn-cancel').onclick = () => { shot = null; say(''); show(); };
+for (const id of ['in-photo', 'in-gallery']) $(id).onchange = e => { const l = [...e.target.files]; e.target.value = ''; files(l); };
+$('btn-accept').onclick = () => { store(slotNow(), shot); say(''); advance(); };
+$('btn-live').onclick = startCam; $('btn-stop').onclick = () => { stopCam(); show(); }; $('btn-snap').onclick = snap;
+function byHand(labels) { stopCam(); shot = null; pics = Array(6).fill(null); S = { ...fresh(), mode: 'check', labels, doubt: Array(54).fill(false) }; undo = []; say(''); show(); }
+$('btn-manual').onclick = () => byHand(S.labels || SOLVED.slice()); $('btn-demo').onclick = () => byHand(core.random());
+$('btn-reset').onclick = () => { stopCam(); shot = null; pics = Array(6).fill(null); S = fresh(); undo = []; say(''); show(); };
+if (!navigator.mediaDevices?.getUserMedia) $('btn-live').hidden = true;
+
+function show(keep) {
+  if (S.mode !== 'scan') { shot = null; if (stream) stopCam(); }
+  if (S.mode !== 'solve') anim = null;
+  for (const m of ['scan', 'check', 'solve']) { $(m).hidden = S.mode !== m; const t = $('tab-' + m); S.mode === m ? t.setAttribute('aria-current', 'step') : t.removeAttribute('aria-current'); }
+  $('tab-check').disabled = !S.labels; $('tab-solve').disabled = !S.moves;
+  video.hidden = live.hidden = !stream; cvShot.hidden = !shot; $('cube').style.visibility = stream || shot ? 'hidden' : '';
+  if (S.mode === 'scan') { drawScan(); if (!keep) faceView(slotNow()); }
+  if (S.mode === 'check') { drawCheck(); if (!keep) faceView(S.sel); }
+  if (S.mode === 'solve') { drawSolve(); if (!keep) look(-.55, .5); }
+  redraw(); drawShot(); save();
+}
+for (const m of ['scan', 'check', 'solve']) $('tab-' + m).onclick = () => { S.mode = m; say(''); show(); };
+new ResizeObserver(() => { wake(); drawShot(); }).observe($('stage'));
+document.addEventListener('visibilitychange', () => { if (document.hidden && stream) { stopCam(); show(); } });
+
+function boot(d) {
+  let o = d?.S; if (!o) try { o = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  if (o && Array.isArray(o.photos) && (o.mode === 'scan' || o.labels) && (o.mode !== 'solve' || o.moves)) S = { ...fresh(), ...o };
+  show();
+}
+const hot = window.claude?.hot; hot?.snapshot(() => ({ S })); hot?.ready ? hot.ready(boot) : boot();
+}
+</script>
+</body></html>
