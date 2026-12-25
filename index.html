@@ -72,8 +72,8 @@ i.q::after,#big .q::after{content:"?";position:absolute;inset:0;display:grid;pla
 #stages .past{color:#f0a800;text-shadow:0 0 1px #141413}
 #stages .now{color:var(--red)}
 #stage-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 6px}
-#stage-row p{margin:0!important}
-.voice{padding:6px 12px;font-size:15px;flex:none}.voice[aria-pressed=true]{background:#00703a;color:#fff}
+#stage-row p{margin:0!important;flex:1;line-height:1.25}
+.voice,#l-quiz{padding:6px 12px;font-size:15px;flex:none}.voice[aria-pressed=true],#l-quiz[aria-pressed=true]{background:#00703a;color:#fff}
 #solve>.voice{margin-top:12px}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 #stage-name{margin:4px 0 8px;font-size:14px}
@@ -81,6 +81,13 @@ i.q::after,#big .q::after{content:"?";position:absolute;inset:0;display:grid;pla
 #lmove{flex:none;min-width:68px;height:68px;padding:0 8px;border-radius:14px;background:var(--red);color:#fff;font-size:36px;line-height:68px;text-align:center}
 #l-text{color:var(--ink);font-size:17px}
 #l-after{background:#00703a;color:#fff;border-radius:10px;padding:10px 14px;font-weight:500}
+#l-opts{scroll-margin-bottom:86px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+#l-opts button{padding:8px 4px;min-height:70px;border:2px solid color-mix(in srgb,var(--ink) 40%,transparent)}
+#l-opts b{display:block;font-size:28px;line-height:1.1}
+#l-opts small{display:block;font-size:14px;font-weight:400;line-height:1.15;margin-top:2px}
+#l-opts button:disabled{text-decoration:line-through}
+#l-fb{margin-bottom:10px;background:#0051ba;color:#fff;border-radius:10px;padding:10px 14px;font-weight:500}
+#trick-list em{font-style:normal;font-size:14px;font-weight:500;background:#00703a;color:#fff;border-radius:12px;padding:3px 10px;margin-left:8px}
 #strip{margin-bottom:12px}
 #strip-moves,.seq{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 #strip-moves i,.seq i{font-style:normal;font-weight:500;min-width:36px;padding:6px 4px;border-radius:8px;background:var(--btn);text-align:center}
@@ -101,7 +108,7 @@ i.q::after,#big .q::after{content:"?";position:absolute;inset:0;display:grid;pla
 #pick{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
 #in-bg{width:52px;height:44px;padding:0;border:0;background:none;cursor:pointer}
 @media(min-width:900px){main{flex-direction:row}#stage,#stage.live{flex:1 1 55%;height:auto}#panel{flex:1 1 45%;margin:0;padding:32px}#shot,#video,#overlay,#cube{max-height:calc(100vh - 60px)}}
-@media(max-width:899px){[data-mode=learn] h1{position:absolute;clip-path:inset(50%)}[data-mode=learn] header{padding-top:6px}[data-mode=learn] #stage{height:min(80vw,38vh);min-height:220px}[data-mode=learn] #panel{padding-top:12px}#lmove{min-width:56px;height:56px;line-height:56px;font-size:30px}#lnow h2{font-size:20px}#l-text{font-size:16px;margin-bottom:10px}}
+@media(max-width:899px){[data-mode=learn] h1{position:absolute;clip-path:inset(50%)}[data-mode=learn] header{padding-top:6px}[data-mode=learn] #stage{height:min(80vw,35vh);min-height:210px}[data-mode=learn] #panel{padding-top:12px}#lmove{min-width:56px;height:56px;line-height:56px;font-size:30px}#lnow h2{font-size:20px}#l-text{font-size:16px;margin-bottom:10px}}
 @media(max-width:350px){#big{grid-template-columns:repeat(3,48px)}#big button{height:48px}#palette{grid-template-columns:repeat(2,44px)}}
 </style>
 </head><body>
@@ -146,9 +153,11 @@ i.q::after,#big .q::after{content:"?";position:absolute;inset:0;display:grid;pla
       <div id="moves" role="group" aria-label="Alle Züge"></div>
     </div>
     <div id="learn" hidden>
-      <div id="stages" role="img"></div><div id="stage-row"><p id="stage-name"></p><button class="voice"></button></div>
+      <div id="stages" role="img"></div><div id="stage-row"><p id="stage-name"></p><button id="l-quiz">Üben</button><button class="voice"></button></div>
       <div id="lnow"><b id="lmove"></b><div><h2 id="l-title"></h2><p id="l-move"></p></div></div>
       <p id="l-text"></p>
+      <p id="l-fb" role="status" hidden></p>
+      <div id="l-opts" role="group" aria-label="Welcher Zug kommt jetzt?" hidden></div>
       <p id="l-after" hidden></p>
       <div id="strip" hidden><div id="strip-top"><b id="strip-name"></b><button id="l-run">Am Stück zeigen</button></div><div id="strip-moves"></div></div>
       <p id="l-legend"></p>
@@ -662,6 +671,7 @@ const Cube3D = (() => {
 <script>
 // Lernmodus: löst den Würfel wie ein Mensch (Ebene für Ebene) und erklärt jeden Zug.
 // plan(core, base, names) liefert Bilder (Frames): { phase, kind: 'intro'|'case'|'rot'|'move'|'done', state, move, title, text, after, focus, goal, algo, i, rep, grp }
+// free = mehrere Züge wären hier richtig, deshalb fragt der Übungsmodus nicht danach.
 // state = 54 Farb-Labels vor dem Zug (Reihenfolge U R F D L B). Auch die Mittelsteine wandern, wenn der ganze Würfel gedreht wird.
 const Learn = (() => {
   const U = 0, R = 9, F = 18, D = 27, L = 36, B = 45;
@@ -722,7 +732,7 @@ const Learn = (() => {
 
     // Haltung: Weiß nach unten
     { const p = [0,1,2,3,4,5].find(f => mid(f) === W); phase = 0;
-      cur = {}; push({ kind: 'intro', title: 'So lernst du es', text: 'Wir bauen den Würfel wie ein Haus: erst unten, dann die Mitte, dann das Dach. Du brauchst nur sieben Tricks. Ich zeige dir jeden Schritt und sage dir, warum wir ihn machen.' });
+      cur = {}; push({ kind: 'intro', title: 'So lernst du es', text: 'Wir bauen den Würfel wie ein Haus: erst unten, dann die Mitte, dann das Dach. Du brauchst nur sieben Tricks. Ich zeige dir jeden Schritt und sage dir, warum wir ihn machen. Kennst du die Tricks schon? Dann tippe auf „Üben“ und rate selbst.' });
       cur = { focus: [cols(E.UF)], note: 'Pink umrandet: eine Kante.' }; push({ kind: 'intro', title: 'Das ist eine Kante', text: 'Eine Kante hat zwei Farben. Die Steine genau in der Mitte einer Seite haben nur eine Farbe. Sie bleiben immer in der Mitte und zeigen dir, welche Farbe die Seite bekommt.' });
       cur = { focus: [cols(C.UFR)], note: 'Pink umrandet: eine Ecke.' }; push({ kind: 'intro', title: 'Das ist eine Ecke', text: 'Eine Ecke hat drei Farben. Kanten bleiben immer Kanten, und Ecken bleiben immer Ecken.' }); cur = {};
       if (p !== 3) {
@@ -746,13 +756,13 @@ const Learn = (() => {
       const p = best(list), n = pieceName(p.c), nth = `Blatt ${count + 1} von 4`;
       const where = { mitteR: `Sie steckt in der mittleren Reihe. Mit einer Drehung klappt ${Noun(W)} nach oben.`, mitteF: `Sie steckt in der mittleren Reihe. Mit einer Drehung klappt ${Noun(W)} nach oben.`, unten: `Sie liegt ganz unten, und ${Noun(W)} schaut nach unten. Zweimal drehen, dann ist sie oben.`, untenSeite: `Sie liegt unten, aber ${Noun(W)} schaut zur Seite. Drehst du sie direkt hoch, ist sie falsch herum. Deshalb machen wir einen kleinen Umweg.`, obenSeite: `Sie ist schon oben, aber falsch herum. Wir holen sie raus und setzen sie richtig herum wieder ein.` }[p.type];
       open(`${nth}: die ${n} Kante`, where, { focus: [p.c] }); if (p.y) step(p.y, 'Dreh den ganzen Würfel. Die Kante soll nach vorne, da kommst du gut dran.');
-      const room = t => { const u = US.find(u => !petal(turnIf(s, u), t)); if (u) step(u, 'Halt, hier sitzt schon ein Blatt! Dreh oben weiter, bis der Platz frei ist. Sonst fällt es wieder raus.'); };
+      const room = t => { const u = US.find(u => !petal(turnIf(s, u), t)); if (u) step(u, 'Halt, hier sitzt schon ein Blatt! Dreh oben weiter, bis der Platz frei ist. Sonst fällt es wieder raus.', { free: true }); };
       const fin = { after: `${count + 1} von 4 Blättern sitzen.` }, up = () => { room(E.UR); step('R', `${Noun(W)} schaut nach vorne. Drehst du rechts hoch, klappt ${Noun(W)} nach oben.`, fin); };
       if (p.type === 'mitteR') up();
       if (p.type === 'mitteF') { room(E.UF); step("F'", `${Noun(W)} schaut nach rechts. Drehst du vorne gegen die Uhr, klappt ${Noun(W)} nach oben.`, fin); }
       if (p.type === 'unten') { room(E.UF); step('F2', `Zweimal vorne drehen: Was unten war, ist jetzt oben.`, fin); }
-      if (p.type === 'untenSeite') { room(E.UF); step("F'", 'Die Kante geht in die mittlere Reihe, nach rechts.'); up(); }
-      if (p.type === 'obenSeite') { step('F', 'Die Kante geht in die mittlere Reihe, nach rechts.'); up(); }
+      if (p.type === 'untenSeite') { room(E.UF); step("F'", 'Die Kante geht in die mittlere Reihe, nach rechts.', { free: true }); up(); }
+      if (p.type === 'obenSeite') { step('F', 'Die Kante geht in die mittlere Reihe, nach rechts.', { free: true }); up(); }
     }
     // ---- 2 Kreuz ----
     intro(1, 'Etappe 2: Das Kreuz', `Jetzt klappen wir die Blätter nach unten. Jedes Blatt hat noch eine zweite Farbe. Die muss zur Mitte der Seite passen. So wird das Kreuz gleich richtig.`);
@@ -797,7 +807,7 @@ const Learn = (() => {
     for (let guard = 0; nUp() < 4 && guard < 4; guard++) {
       const n = nUp(), line = n === 2 && (up()[0] === up()[3]), shape = n === 0 ? 'Nur der Punkt in der Mitte' : line ? 'Eine Linie' : 'Ein Winkel';
       open(shape, n === 0 ? `Oben schaut noch keine Kante mit ${Noun(Y)} zu dir hoch. Der Kreuz-Trick klappt immer zwei Kanten um. Erst kommt ein Winkel, dann eine Linie, dann das Kreuz.` : line ? 'Eine Linie muss quer liegen, wie ein Strich von links nach rechts. Noch einmal der Trick, dann ist das Kreuz fertig.' : 'Der Winkel sieht aus wie eine Uhr um neun. Er muss nach hinten und nach links zeigen. Der Trick macht daraus eine Linie.', { algo: 'kreuz' });
-      const u = n === 0 ? '' : US.find(u => { const v = view('', u); return line ? v[3] === Y && v[5] === Y : v[1] === Y && v[3] === Y; }); if (u) step(u, line ? 'Dreh oben, bis die Linie quer liegt, von links nach rechts.' : 'Dreh oben, bis der Winkel nach hinten und nach links zeigt.');
+      const u = n === 0 ? '' : US.find(u => { const v = view('', u); return line ? v[3] === Y && v[5] === Y : v[1] === Y && v[3] === Y; }); if (u) step(u, line ? 'Dreh oben, bis die Linie quer liegt, von links nach rechts.' : 'Dreh oben, bis der Winkel nach hinten und nach links zeigt.', { free: line });
       algo('kreuz', 1, st => { const m = [1,3,5,7].filter(k => st[k] === Y); return m.length === 4 ? 'Das Kreuz ist da, und unten ist alles noch heil!' : m.length === 2 && (m[0] === 1) === (m[1] === 7) ? 'Jetzt ist es eine Linie.' : 'Jetzt ist es ein Winkel.'; });
     }
     // ---- 6 gelbe Kanten ----
@@ -808,7 +818,7 @@ const Learn = (() => {
       if (us.n === 4) { open('Nur noch zurechtdrehen', 'Alle Kanten stehen schon richtig nebeneinander.', {}); step(us.u, 'Dreh oben, bis alle vier Farben zur Seite passen.', { after: 'Alle vier Kanten passen.' }); break; }
       const o = ok(view('', us.u)), opp = o[0] === o[2];
       open(opp ? 'Zwei Kanten gegenüber passen' : 'Zwei Kanten nebeneinander passen', opp ? 'So kann man sie nicht direkt tauschen. Wir machen den Trick einmal. Danach passen zwei, die nebeneinander sind.' : 'Die zwei richtigen kommen nach hinten und nach rechts. Der Trick tauscht dann die anderen zwei.', { algo: 'kanten', focus: SIDE.flatMap((f, i) => o[i] ? [[Y, view('', us.u)[f+1]]] : []), note: 'Pink umrandet: diese Kanten passen zu ihrer Mitte.' });
-      if (us.u) step(us.u, 'Dreh oben, bis zwei Kanten zu ihren Mitten passen.');
+      if (us.u) step(us.u, 'Dreh oben, bis zwei Kanten zu ihren Mitten passen.', { free: true });
       const y = opp ? '' : YS.find(y => { const v = ok(view(y)); return v[1] && v[2]; }); if (y) step(y, 'Dreh den ganzen Würfel, bis die passenden Kanten hinten und rechts sind.');
       algo('kanten', 1, st => nOk(st) === 4 ? 'Alle vier Kanten passen jetzt!' : 'Getauscht! Jetzt passen gleich zwei, die nebeneinander sind.');
     }
@@ -829,11 +839,11 @@ const Learn = (() => {
     for (let guard = 0; twisted(s) && guard < 4; guard++) {
       const u = US.find(u => view('', u)[C.UFR[0]] !== Y), left = twisted(s), c = C.UFR.map(k => view('', u)[k]);
       open(`Noch ${left} ${left === 1 ? 'verdrehte Ecke' : 'verdrehte Ecken'}`, `Die ${pieceName(c)} Ecke ist dran. Mach den Kreisel, bis ${Noun(Y)} oben ist. Das sind immer zwei oder vier Runden.`, { algo: 'dreh', focus: [c] });
-      if (u) step(u, 'Dreh nur oben, bis eine verdrehte Ecke vorne rechts ist. Der Rest vom Würfel bleibt still.');
+      if (u) step(u, 'Dreh nur oben, bis eine verdrehte Ecke vorne rechts ist. Der Rest vom Würfel bleibt still.', { free: true });
       for (let r = 1; r <= 4; r++) { algo('dreh', r, st => r % 2 ? 'Die Ecke ist gerade unten. Noch eine Runde holt sie zurück.' : st[C.UFR[0]] === Y ? (left === 1 ? 'Die letzte Ecke ist gedreht, und unten ist alles wieder heil!' : `${Noun(Y)} ist oben. Unten sieht es noch wild aus, das muss so sein.`) : 'Die Ecke ist zurück, aber noch nicht richtig herum. Noch zwei Runden!'); if (r % 2 === 0 && s[C.UFR[0]] === Y) break; }
     }
     const lastU = US.find(u => solvedAll(view('', u))); if (lastU) { open('Letzte Drehung', 'Oben ist alles richtig. Es steht nur noch schief.', {}); step(lastU, 'Dreh oben, bis die Seiten passen.', { after: 'Fertig!' }); }
-    grp++; cur = {}; push({ kind: 'done', title: 'Gelöst!', text: 'Du hast den ganzen Würfel geschafft! Verdreh ihn und probier es nochmal. Vielleicht schaffst du die Blume und das Kreuz schon ohne Hilfe?' });
+    grp++; cur = {}; push({ kind: 'done', title: 'Gelöst!', text: 'Du hast den ganzen Würfel geschafft! Verdreh ihn und probier es nochmal. Tippe dabei auf „Üben“. Dann rätst du die Züge selbst.' });
     return out;
   }
   const turnIf = (s, m) => m ? turn(s, m) : s;
@@ -848,7 +858,19 @@ const Learn = (() => {
     return on;
   }
   const solvedAt = (state, t) => t.every(i => state[i] === state[(i/9|0)*9 + 4]);
-  return { plan, ALGO, PHASES, turn, run, locate, lit, solvedAt, solvedAll };
+  // Übungsmodus: drei Antworten zu einem Zug, oder null, wenn nicht gefragt wird. nr mischt nur, welche falschen Antworten dabei sind.
+  const pair = m => m[1] === '2' ? [m, m[0]] : [m, m[1] ? m[0] : m + "'"], rank = m => 'RLUDFB'.indexOf(m[0]) * 3 + (m[1] === '2' ? 2 : m[1] ? 1 : 0);
+  function options(f, nr) {
+    if (f.kind !== 'move' || f.free) return null; const m = f.move; let o;
+    if (!f.algo) {
+      o = [m[0], m[0] + "'", m[0] + '2'];
+      // Blume: Bringt eine andere Antwort genauso viele Blätter nach oben, wäre sie nicht falsch
+      const leaves = x => { const s = turn(f.state, x); return [1, 3, 5, 7].filter(k => s[k] === f.state[31]).length; }; if (!f.phase && o.some(x => x !== m && leaves(x) >= leaves(m))) return null;
+    }
+    else { const other = ALGO[f.algo].moves.filter(x => x[0] !== m[0]), x = other[nr % other.length]; o = (nr * 7 + f.i) % 3 % 2 ? [m, ...pair(x)] : [...pair(m), x]; }
+    return o.sort((a, b) => rank(a) - rank(b));
+  }
+  return { plan, options, ALGO, PHASES, turn, run, locate, lit, solvedAt, solvedAll };
 })();
 if (typeof module !== 'undefined') module.exports = Learn;
 </script>
@@ -873,7 +895,7 @@ const TEXT = {
   F: ['Vorderseite drehen wie die Uhr', 'Vorderseite gegen die Uhr drehen'], B: ['Hintere Reihe oben nach links', 'Hintere Reihe oben nach rechts'] };
 const HALF = { U: 'Obere Reihe', D: 'Untere Reihe', R: 'Rechte Seite', L: 'Linke Seite', F: 'Vorderseite', B: 'Hintere Reihe' };
 
-const fresh = () => ({ mode: 'scan', photos: Array(6).fill(null), target: 0, jump: false, labels: null, names: same.slice(), doubt: [], note: '', sel: 2, paint: 0, moves: null, base: null, step: 0, lesson: '', ls: 0, all: false });
+const fresh = () => ({ mode: 'scan', photos: Array(6).fill(null), target: 0, jump: false, labels: null, names: same.slice(), doubt: [], note: '', sel: 2, paint: 0, moves: null, base: null, step: 0, lesson: '', ls: 0, score: {}, all: false });
 let S = fresh(), undo = [], pics = Array(6).fill(null), shot = null, src = null, busy = false;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const hex = l => l == null ? null : C[S.names[l]].hex, rgb = c => `rgb(${c.map(Math.round)})`, nameOf = s => C[S.names[s]].name;
@@ -1125,9 +1147,15 @@ addEventListener('keydown', e => { if (S.mode !== 'solve') return; if (e.key ===
 const ROTS = { y: { spin: 'left', axis: 1, angle: -Q, sign: '←', text: 'Ganzen Würfel nach links' }, "y'": { spin: 'right', axis: 1, angle: Q, sign: '→', text: 'Ganzen Würfel nach rechts' }, y2: { spin: 'left', axis: 1, angle: -2*Q, sign: '2←', text: 'Ganzen Würfel zweimal nach links' },
   z: { spin: 'rollR', axis: 2, angle: -Q, sign: '↻', text: 'Ganzen Würfel nach rechts kippen' }, "z'": { spin: 'rollL', axis: 2, angle: Q, sign: '↺', text: 'Ganzen Würfel nach links kippen' }, z2: { spin: 'rollR', axis: 2, angle: -2*Q, sign: '2↻', text: 'Ganzen Würfel auf den Kopf stellen' } };
 const WORD = { U: 'links', "U'": 'rechts', U2: '2-mal', R: 'hoch', "R'": 'runter', L: 'runter', "L'": 'hoch', D: 'rechts', "D'": 'links', F: 'Uhr', "F'": 'zurück' };
+const SIDE = { U: 'oben', D: 'unten', R: 'rechts', L: 'links', F: 'vorne', B: 'hinten' }, Cap = t => t[0].toUpperCase() + t.slice(1);
+const spoken = m => `${SIDE[m[0]]} ${m[1] === '2' ? 'zweimal' : m[0] === 'F' ? m[1] ? 'gegen die Uhr' : 'wie die Uhr' : ('UD'.includes(m[0]) ? 'nach ' : '') + WORD[m]}`;
 let lesson = { key: '', frames: [] }, auto = 0, autoT = 0;
+// Üben: q = offene Frage nach dem Zug l[q.i]. prac.tricks: 1 = einmal ganz gezeigt, 2 = fehlerfrei ohne Tipp geschafft
+const PKEY = KEY + '-ueben', prac = { on: false, tricks: {} }; let q = null, clean = false, praise = null; try { Object.assign(prac, JSON.parse(localStorage.getItem(PKEY))); } catch {}
+const savePrac = () => { try { localStorage.setItem(PKEY, JSON.stringify(prac)); } catch {} };
+const asks = i => { const f = frames()[i]; return prac.on && f && (!f.algo || prac.tricks[f.algo]) ? Learn.options(f, i) : null; };
 function frames() {
-  const key = S.labels.join('') + S.names.join(''); if (S.lesson !== key) { S.lesson = key; S.ls = 0; }
+  const key = S.labels.join('') + S.names.join(''); if (S.lesson !== key) { S.lesson = key; S.ls = 0; S.score = {}; q = null; }
   if (lesson.key !== key) lesson = { key, frames: Learn.plan(core, S.labels, S.names) };
   S.ls = Math.max(0, Math.min(lesson.frames.length - 1, S.ls)); return lesson.frames;
 }
@@ -1139,16 +1167,43 @@ function mark() {
 }
 function settled() { mark(); drawAfter(); const done = frames()[S.ls].after; if (done && !auto) speak(done, true); if (auto > S.ls) autoT = setTimeout(() => { if (auto > S.ls && S.mode === 'learn') learnGo(S.ls + 1, true, true); }, 260); else { auto = 0; drawLearn(); } }
 function learnGo(n, play, keep) {
-  clearTimeout(autoT); if (!keep) auto = 0; const l = frames(); S.ls = Math.max(0, Math.min(l.length - 1, n)); const f = l[S.ls];
+  clearTimeout(autoT); if (!keep) auto = 0; q = null; say(''); const l = frames(); S.ls = Math.max(0, Math.min(l.length - 1, n)); const f = l[S.ls];
+  if (f.move && f.algo && f.i === Learn.ALGO[f.algo].moves.length - 1 && !prac.tricks[f.algo]) { prac.tricks[f.algo] = 1; savePrac(); }
   anim = play && f.move ? { mv: f.move, quick: !!keep } : null; show(true); learnView();
-  if (play && !keep) { speak(`${$('l-title').textContent}. ${f.text} ${!f.move && f.after || ''}`); if ((f.kind === 'intro' && f.phase) || f.kind === 'done') party(f.kind === 'done' ? 160 : 60); }
+  if (play && !keep) { speak(`${praise?.i === S.ls ? 'Richtig! ' : ''}${$('l-title').textContent}. ${f.text} ${!f.move && f.after || ''}`); if ((f.kind === 'intro' && f.phase) || f.kind === 'done') party(f.kind === 'done' ? 160 : 60); }
+}
+function learnNext() {
+  const i = S.ls + 1, opts = asks(i); if (!opts) return learnGo(i, true);
+  clearTimeout(autoT); auto = 0; anim = null; say(''); const f = frames()[i]; if (f.algo && f.i === 0) clean = true;
+  q = { i, opts, wrong: [], tip: false, t: performance.now() }; show(true); learnView();
+  speak(`${$('l-title').textContent} ${opts.map(spoken).join(', ')}?`);
+}
+function answer(m) {
+  const f = frames()[q.i], first = !q.wrong.length && !q.tip;
+  if (m !== f.move) { q.wrong.push(m); clean = false; S.score[q.i] ??= 0; drawLearn(); save(); return speak($('l-fb').textContent); }
+  S.score[q.i] ??= first ? 1 : 0; praise = { i: q.i, text: '' };
+  if (f.algo && f.i === Learn.ALGO[f.algo].moves.length - 1 && clean) { clean = false; praise.text = ` Den ${Learn.ALGO[f.algo].name} hast du ganz allein geschafft!`; if (prac.tricks[f.algo] !== 2) { prac.tricks[f.algo] = 2; savePrac(); drawTricks(); party(60); } }
+  learnGo(q.i, true);
+}
+// Erster Tipp auf den Hauptknopf: Hinweis. Zweiter: Zug zeigen. Kurze Sperre gegen versehentliches Doppeltippen.
+function help() { if (performance.now() - q.t < 500) return; clean = false; S.score[q.i] ??= 0; if (q.tip) return learnGo(q.i, true); q.tip = true; q.t = performance.now(); drawLearn(); save(); speak($('l-fb').textContent); }
+// Kurze Fragen für die einzelnen Drehungen, sonst passen die Antworten am Handy nicht mehr aufs Bild
+const ASK = [{ x: 'Die weiße Farbe der Kante soll nach oben schauen.' }, { U: 'Die Kante soll über die Mitte mit der gleichen Farbe.', x: 'Die Kante soll nach unten klappen.' }, { U: 'Die Ecke soll genau über ihren Platz. Er ist unten vorne rechts.' }, { U: 'Die Kante soll über die Mitte mit der gleichen Farbe.' }, { U: 'Der Winkel soll nach hinten und nach links zeigen.' }, { U: 'Alle vier Kanten sollen zu ihren Mitten passen.' }, {}, { U: 'Alle Seiten sollen passen.' }];
+function drawQuestion(l) {
+  $('l-opts').hidden = !q; $('l-fb').hidden = !q || !(q.tip || q.wrong.length); $('l-text').hidden = !$('l-fb').hidden; if (!q) return; const f = l[q.i], a = Learn.ALGO[f.algo], w = q.wrong.at(-1);
+  $('lmove').hidden = false; $('lmove').textContent = '?'; $('l-title').textContent = a ? 'Was kommt jetzt?' : `${Cap(SIDE[f.move[0]])} drehen, aber wie?`;
+  $('l-text').textContent = a ? `Zug ${f.i + 1} von ${a.moves.length}. Rate zuerst und dreh erst, wenn es stimmt.` : ASK[f.phase][f.move[0] === 'U' ? 'U' : 'x'] || l.slice(0, q.i).filter(x => x.kind === 'case').pop().text;
+  $('l-opts').innerHTML = q.opts.map(m => `<button data-m="${m}" ${q.wrong.includes(m) ? 'disabled' : ''}><b>${m}</b><small>${spoken(m)}</small></button>`).join('');
+  $('l-fb').textContent = q.tip ? `Tipp: ${f.text}` : w ? `Noch nicht. Das wäre „${spoken(w)}“. Probier es nochmal!` : '';
+  $('l-next').textContent = q.tip ? 'Zeig es mir' : 'Tipp'; $('l-next').disabled = false; $('l-prev').disabled = false; const st = l[S.ls].move ? Learn.turn(l[S.ls].state, l[S.ls].move) : l[S.ls].state;
+  $('l-move').textContent = `Haltung: ${nameOf(st[22])} zu dir, ${nameOf(st[4])} oben`; $('l-opts').scrollIntoView({ block: 'nearest' });
 }
 function learnView() {
-  const f = now(), left = f.view === 'links', at = marks.focus, seen = f.kind !== 'case' || !f.focus.length || at.some(k => k < 27), side = !seen && at.some(k => k >= 36 && k < 45);
+  const f = now(), left = f.view === 'links', at = marks.focus, seen = q || f.kind !== 'case' || !f.focus.length || at.some(k => k < 27), side = !seen && at.some(k => k >= 36 && k < 45);
   look([0,0,0,1], side ? .95 : left ? .55 : -.55, !seen && !side ? -.5 : .5); goal.size = f.kind === 'rot' ? 1.36 : 1.66; wake();
   $('view-note').hidden = seen; $('view-note').textContent = side ? 'Blick von links auf das Teil' : 'Blick von unten auf das Teil';
 }
-function drawAfter() { const f = frames()[S.ls], on = f.after && (!f.move || !anim || calm); $('l-after').hidden = !on; $('l-after').textContent = f.after || ''; }
+function drawAfter() { const f = frames()[S.ls], t = (f.after || '') + (praise?.i === S.ls ? praise.text : ''), on = t && !q && (!f.move || !anim || calm); $('l-after').hidden = !on; $('l-after').textContent = t.trim(); }
 function drawLearn() {
   const l = frames(), i = S.ls, f = l[i], next = l[i+1], rot = f.kind === 'rot', c = now().state, end = !next;
   $('stages').innerHTML = Learn.PHASES.map((_, k) => `<i class="${k < f.phase || end ? 'past' : k === f.phase ? 'now' : ''}">★</i>`).join(''); $('stages').setAttribute('aria-label', `Etappe ${f.phase + 1} von 8`);
@@ -1156,19 +1211,24 @@ function drawLearn() {
   $('lmove').hidden = !f.move; $('lmove').textContent = f.move ? rot ? ROTS[f.move].sign : f.move : '';
   $('l-title').textContent = f.move ? rot ? ROTS[f.move].text : f.move[1] === '2' ? HALF[f.move[0]] + ' zweimal drehen' : TEXT[f.move[0]][f.move[1] ? 1 : 0] : f.title;
   $('l-move').textContent = f.move || !i ? `${!i ? 'Start' : rot ? 'Danach' : 'Haltung'}: ${nameOf((f.move ? Learn.turn(f.state, f.move) : c)[22])} zu dir, ${nameOf((f.move ? Learn.turn(f.state, f.move) : c)[4])} oben` : '';
-  $('l-text').textContent = f.text; drawAfter();
-  const a = Learn.ALGO[f.algo]; $('strip').hidden = !a;
-  if (a) { $('strip-name').textContent = a.name + (f.rep > 1 ? `, Runde ${f.rep}` : ''); $('strip-moves').innerHTML = a.moves.map((m, k) => `<i class="${f.move ? k < f.i ? 'past' : k === f.i ? 'now' : '' : ''}">${m}<small>${WORD[m]}</small></i>`).join(''); }
+  const known = prac.on && prac.tricks[f.algo], res = Object.values(S.score);
+  $('l-text').textContent = (praise?.i === i ? 'Richtig! ' : '') + f.text + (prac.on && f.kind === 'case' && f.algo && !known ? ' Diesen Trick zeige ich dir erst einmal ganz. Danach rätst du.' : '') + (end && res.some(Boolean) ? ` Beim Üben hast du ${res.filter(Boolean).length} von ${res.length} Zügen sofort gewusst.` : ''); drawAfter();
+  $('l-quiz').setAttribute('aria-pressed', prac.on); $('l-quiz').textContent = prac.on ? 'Üben: an' : 'Üben';
+  // Beim Üben bleiben die Züge verdeckt, die noch kommen
+  const at = q ? l[q.i] : f, a = Learn.ALGO[at.algo], open = q ? at.i : !prac.on || !prac.tricks[at.algo] ? 99 : f.move ? f.i + 1 : 0; $('strip').hidden = !a;
+  if (a) { $('strip-name').textContent = a.name + (at.rep > 1 ? `, Runde ${at.rep}` : ''); $('strip-moves').innerHTML = a.moves.map((m, k) => `<i class="${at.move ? k < at.i ? 'past' : k === at.i ? 'now' : '' : ''}">${k < open ? `${m}<small>${WORD[m]}</small>` : '?<small>&nbsp;</small>'}</i>`).join(''); }
   $('l-legend').textContent = f.note || (f.focus.length ? 'Pink umrandet: um dieses Teil geht es.' + (f.goal ? ' Der Punkt zeigt, wo welche Farbe hingehört.' : '') : '');
-  $('l-next').disabled = end; $('l-next').textContent = end ? 'Fertig' : f.kind === 'case' ? 'Zeig mir wie' : f.move ? 'Gedreht, weiter' : 'Weiter'; $('l-prev').disabled = !i; $('l-replay').disabled = !f.move;
-  const run = next?.algo && next.move && (next.i === 0 || f.algo === next.algo); $('l-run').hidden = !run || !!auto; $('l-dim').textContent = S.all ? 'Unwichtiges abdunkeln' : 'Alle Farben zeigen';
+  $('l-next').disabled = end; $('l-next').textContent = end ? 'Fertig' : f.kind === 'case' ? asks(i + 1) ? 'Los geht’s' : 'Zeig mir wie' : f.move ? 'Gedreht, weiter' : 'Weiter'; $('l-prev').disabled = !i; $('l-replay').disabled = !f.move;
+  const run = next?.algo && next.move && (next.i === 0 || f.algo === next.algo); $('l-run').hidden = !run || !!auto || !!known; $('l-dim').textContent = S.all ? 'Unwichtiges abdunkeln' : 'Alle Farben zeigen'; drawQuestion(l);
 }
-$('l-next').onclick = () => learnGo(S.ls + 1, true); $('l-prev').onclick = () => learnGo(S.ls - 1, false); $('l-replay').onclick = () => learnGo(S.ls, true);
+$('l-next').onclick = () => q ? help() : learnNext(); $('l-prev').onclick = () => { clean = false; learnGo(q ? S.ls : S.ls - 1, false); };
+$('l-opts').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) answer(b.dataset.m); };
+$('l-quiz').onclick = () => { prac.on = !prac.on; savePrac(); clean = false; q = null; say(prac.on ? 'Üben ist an: Ich verdecke den nächsten Zug, und du rätst zuerst. Neue Tricks zeige ich dir vorher einmal ganz.' : '', true); if (!anim) learnView(); drawLearn(); }; $('l-replay').onclick = () => learnGo(S.ls, true);
 $('l-run').onclick = () => { const l = frames(); let e = S.ls + 1; while (l[e+1]?.move && l[e+1].algo === l[e].algo && l[e+1].i === l[e].i + 1) e++; auto = e; learnGo(S.ls + 1, true, true); };
 $('l-dim').onclick = () => { S.all = !S.all; show(true); }; twice($('l-rescan'), () => { reset(); say('Scanne den Würfel so, wie er jetzt ist. Danach geht es unter „Lernen“ bei der passenden Etappe weiter.', true); });
 $('btn-learn').onclick = () => { S.mode = 'learn'; say(''); show(); };
-$('trick-list').innerHTML = Object.values(Learn.ALGO).map(a => `<div><b>${a.name}</b><div class="seq">${a.moves.map(m => `<i>${m}<small>${WORD[m]}</small></i>`).join('')}</div><p>${a.use}</p></div>`).join('');
-addEventListener('keydown', e => { if (S.mode !== 'learn') return; if (e.key === 'ArrowRight') learnGo(S.ls + 1, true); if (e.key === 'ArrowLeft') learnGo(S.ls - 1, false); });
+const drawTricks = () => $('trick-list').innerHTML = Object.entries(Learn.ALGO).map(([n, a]) => `<div><b>${a.name}</b>${prac.tricks[n] === 2 ? '<em>Allein geschafft</em>' : ''}<div class="seq">${a.moves.map(m => `<i>${m}<small>${WORD[m]}</small></i>`).join('')}</div><p>${a.use}</p></div>`).join(''); drawTricks();
+addEventListener('keydown', e => { if (S.mode !== 'learn') return; if (e.key === 'ArrowRight' && !q) learnNext(); if (e.key === 'ArrowLeft') $('l-prev').click(); });
 
 // ---- Scannen ----
 function drawScan() {
@@ -1196,7 +1256,7 @@ if (!navigator.mediaDevices?.getUserMedia) { $('btn-live').hidden = true; $('btn
 function show(keep) {
   document.body.dataset.mode = S.mode;
   if (S.mode !== 'scan') { shot = null; stopSrc(); $('stage').classList.remove('live'); $('live-status').hidden = true; }
-  if (S.mode !== 'solve' && S.mode !== 'learn') anim = null; if (S.mode !== 'learn') { auto = 0; clearTimeout(autoT); $('view-note').hidden = true; } if (voice && S.mode !== 'learn' && S.mode !== 'solve') tts?.cancel();
+  if (S.mode !== 'solve' && S.mode !== 'learn') anim = null; if (S.mode !== 'learn') { auto = 0; q = null; clearTimeout(autoT); $('view-note').hidden = true; } if (voice && S.mode !== 'learn' && S.mode !== 'solve') tts?.cancel();
   for (const m of ['scan', 'check', 'solve', 'learn']) { $(m).hidden = S.mode !== m; const t = $('tab-' + m); S.mode === m ? t.setAttribute('aria-current', 'step') : t.removeAttribute('aria-current'); }
   $('tab-check').disabled = !S.labels; $('tab-solve').disabled = !S.moves; $('tab-learn').disabled = !S.labels || !core.parse(S.labels).cube;
   video.hidden = live.hidden = !src; cvShot.hidden = !shot; $('cube').style.visibility = src || shot ? 'hidden' : '';
