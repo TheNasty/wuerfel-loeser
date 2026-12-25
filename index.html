@@ -15,7 +15,7 @@ h1{font-size:24px;line-height:1.05;font-weight:700;margin:0}
 h2{font-size:22px;line-height:1.15;font-weight:700;margin:0 0 4px}
 p{margin:0 0 12px;color:var(--soft);max-width:60ch}
 nav{display:flex;gap:4px}
-nav button{background:none;color:inherit;padding:0 10px;border-radius:22px;font-weight:500}
+nav{margin:0 -6px}nav button{background:none;color:inherit;padding:0 10px;border-radius:22px;font-weight:500}
 nav button[aria-current]{background:var(--hink);color:var(--hbg)}
 nav button:disabled{opacity:.45}
 main{flex:1;display:flex;flex-direction:column}
@@ -65,6 +65,34 @@ i.q::after,#big .q::after{content:"?";position:absolute;inset:0;display:grid;pla
 #moves button{min-width:46px;padding:0 6px;background:none;color:var(--soft)}
 #moves .past{background:var(--btn);color:var(--ink)}
 #moves [aria-current]{background:var(--red);color:#fff;font-weight:700}
+#btn-learn{flex:1 0 100%!important;min-height:50px;font-weight:700}
+#stage>#view-note{inset:10px 0 auto;width:fit-content;height:auto;margin:0 auto;padding:6px 14px;border-radius:20px;background:#141413e6;color:#fff;font-size:15px;pointer-events:none}
+#stages{display:flex;gap:2px}
+#stages i{flex:1;font-style:normal;font-size:24px;line-height:1;text-align:center;color:color-mix(in srgb,var(--ink) 26%,transparent)}
+#stages .past{color:#f0a800;text-shadow:0 0 1px #141413}
+#stages .now{color:var(--red)}
+#stage-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 6px}
+#stage-row p{margin:0!important}
+.voice{padding:6px 12px;font-size:15px;flex:none}.voice[aria-pressed=true]{background:#00703a;color:#fff}
+#solve>.voice{margin-top:12px}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#stage-name{margin:4px 0 8px;font-size:14px}
+#lnow{display:flex;gap:14px;align-items:center;margin-bottom:10px}#lnow p{margin:0}
+#lmove{flex:none;min-width:68px;height:68px;padding:0 8px;border-radius:14px;background:var(--red);color:#fff;font-size:36px;line-height:68px;text-align:center}
+#l-text{color:var(--ink);font-size:17px}
+#l-after{background:#00703a;color:#fff;border-radius:10px;padding:10px 14px;font-weight:500}
+#strip{margin-bottom:12px}
+#strip-moves,.seq{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+#strip-moves i,.seq i{font-style:normal;font-weight:500;min-width:36px;padding:6px 4px;border-radius:8px;background:var(--btn);text-align:center}
+#strip-moves small,.seq small{display:block;font-size:12px;font-weight:400;line-height:1.1}
+#strip-moves .past{opacity:.55}
+#strip-moves .now{background:var(--red);color:#fff;font-weight:700}
+#l-legend{font-size:14px;margin:0 0 6px}
+#lnav{position:sticky;bottom:0;display:flex;gap:8px;padding:8px 0 max(10px,env(safe-area-inset-bottom));background:var(--bg);z-index:1}
+#lnav>.main{flex:1}#lnav>:not(.main){flex:0 0 58px;padding:0;font-size:24px}
+#strip-top{display:flex;align-items:center;justify-content:space-between;gap:10px}#l-run{padding:6px 12px;font-size:15px}
+#tricks{margin-top:14px}#tricks summary{min-height:44px;display:flex;align-items:center;font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#trick-list>div{margin-bottom:18px}#trick-list p{margin:4px 0 0}
 #look{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:26px;padding-top:18px;border-top:1px solid var(--btn);color:var(--soft);font-size:15px}
 #look>span{flex:1 0 100%}
 #swatches{display:flex;gap:8px}
@@ -73,10 +101,11 @@ i.q::after,#big .q::after{content:"?";position:absolute;inset:0;display:grid;pla
 #pick{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
 #in-bg{width:52px;height:44px;padding:0;border:0;background:none;cursor:pointer}
 @media(min-width:900px){main{flex-direction:row}#stage,#stage.live{flex:1 1 55%;height:auto}#panel{flex:1 1 45%;margin:0;padding:32px}#shot,#video,#overlay,#cube{max-height:calc(100vh - 60px)}}
+@media(max-width:899px){[data-mode=learn] h1{position:absolute;clip-path:inset(50%)}[data-mode=learn] header{padding-top:6px}[data-mode=learn] #stage{height:min(80vw,38vh);min-height:220px}[data-mode=learn] #panel{padding-top:12px}#lmove{min-width:56px;height:56px;line-height:56px;font-size:30px}#lnow h2{font-size:20px}#l-text{font-size:16px;margin-bottom:10px}}
 @media(max-width:350px){#big{grid-template-columns:repeat(3,48px)}#big button{height:48px}#palette{grid-template-columns:repeat(2,44px)}}
 </style>
 </head><body>
-<header><h1>Würfel-Löser</h1><nav id="tabs" aria-label="Schritte"><button id="tab-scan">Scannen</button><button id="tab-check">Prüfen</button><button id="tab-solve">Lösen</button></nav></header>
+<header><h1>Würfel-Löser</h1><nav id="tabs" aria-label="Schritte"><button id="tab-scan">Scannen</button><button id="tab-check">Prüfen</button><button id="tab-solve">Lösen</button><button id="tab-learn">Lernen</button></nav></header>
 <main>
   <section id="stage" aria-label="Würfel">
     <canvas id="cube" role="img" aria-label="Würfel in 3D, mit dem Finger drehbar"></canvas>
@@ -84,6 +113,7 @@ i.q::after,#big .q::after{content:"?";position:absolute;inset:0;display:grid;pla
     <canvas id="overlay" hidden></canvas>
     <p id="live-status" role="status" hidden></p>
     <canvas id="shot" hidden></canvas>
+    <p id="view-note" hidden></p>
   </section>
   <section id="panel">
     <p id="msg" role="status" hidden></p>
@@ -107,16 +137,29 @@ i.q::after,#big .q::after{content:"?";position:absolute;inset:0;display:grid;pla
       <h2>Stimmen die Farben?</h2><p id="check-hint"></p>
       <div id="net" role="group" aria-label="Alle sechs Seiten"></div>
       <div id="editor"><div id="big" role="group"></div><div id="palette" role="group" aria-label="Farbe wählen"></div></div>
-      <div class="row"><button class="main" id="btn-solve">Lösung berechnen</button><button id="btn-undo">Rückgängig</button><button id="btn-turn">Seite drehen</button><button id="btn-again">Seite neu fotografieren</button></div>
+      <div class="row"><button class="main" id="btn-solve">Lösung berechnen</button><button id="btn-learn">Selbst lösen lernen</button><button id="btn-undo">Rückgängig</button><button id="btn-turn">Seite drehen</button><button id="btn-again">Seite neu fotografieren</button></div>
     </div>
     <div id="solve" hidden>
       <div id="now"><b id="move"></b><div><h2 id="move-text"></h2><p id="move-sub"></p></div></div>
+      <button class="voice"></button>
       <div class="row"><button id="btn-prev">Zurück</button><button class="main" id="btn-next">Weiter</button><button id="btn-replay">Nochmal zeigen</button></div>
       <div id="moves" role="group" aria-label="Alle Züge"></div>
+    </div>
+    <div id="learn" hidden>
+      <div id="stages" role="img"></div><div id="stage-row"><p id="stage-name"></p><button class="voice"></button></div>
+      <div id="lnow"><b id="lmove"></b><div><h2 id="l-title"></h2><p id="l-move"></p></div></div>
+      <p id="l-text"></p>
+      <p id="l-after" hidden></p>
+      <div id="strip" hidden><div id="strip-top"><b id="strip-name"></b><button id="l-run">Am Stück zeigen</button></div><div id="strip-moves"></div></div>
+      <p id="l-legend"></p>
+      <div id="lnav"><button id="l-prev" aria-label="Zurück">←</button><button class="main" id="l-next">Weiter</button><button id="l-replay" aria-label="Nochmal zeigen">↻</button></div>
+      <details id="tricks"><summary>Die sieben Tricks zum Nachschlagen</summary><p>Die Buchstaben sagen dir, was du drehst: R ist rechts, L ist links, U ist oben, D ist unten und F ist vorne. Das Wort darunter sagt dir die Richtung. Eine 2 heißt: zweimal drehen.</p><div id="trick-list"></div></details>
+      <div class="row quiet"><button id="l-dim">Alle Farben zeigen</button><button id="l-rescan">Vertan? Neu scannen</button></div>
     </div>
     <div id="look" role="group" aria-label="Hintergrundfarbe"><span>Hintergrund</span><div id="swatches"></div><label id="pick">Eigene Farbe<input type="color" id="in-bg" value="#ffd21f"></label></div>
   </section>
 </main>
+<canvas id="confetti" aria-hidden="true" hidden></canvas>
 <script>
 // Zwei-Phasen-Löser (Kociemba). Alles steckt in einer Funktion, damit die Seite
 // sie per toString() in einen Web Worker legen kann.
@@ -562,15 +605,16 @@ const Cube3D = (() => {
   const qinv = ([x,y,z,w]) => [-x,-y,-z,w];
   function slerp(a, b, t) { let d = a.reduce((s, x, i) => s + x*b[i], 0); if (d < 0) { b = b.map(x => -x); d = -d; } if (d > .99999) return b.slice(); const o = Math.acos(d), s = Math.sin(o), p = Math.sin((1-t)*o)/s, q = Math.sin(t*o)/s; return a.map((x, i) => x*p + b[i]*q); }
 
-  // view = { base: Quaternion, yaw, pitch }, turn = { face, angle, prime, arrow }, spin = 'left' | 'tilt' (Pfeil für den ganzen Würfel)
-  function draw(cv, colors, view, turn, spin) {
+  // view = { base: Quaternion, yaw, pitch }, turn = { face, angle, prime, arrow }, spin = 'left' | 'right' | 'tilt' | 'rollR' | 'rollL' (Pfeil für den ganzen Würfel)
+  // marks = { focus: [Felder mit pinkem Rahmen], goal: { Feld: Farbe des Zielpunkts } }, view.size überschreibt die Größe
+  function draw(cv, colors, view, turn, spin, marks) {
     const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(3, devicePixelRatio || 1);
     if (!w || !h) return;
     if (cv.width !== Math.round(w*dpr) || cv.height !== Math.round(h*dpr)) { cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); }
     const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-    const S = Math.min(w, h) * (spin ? 1.36 : 1.72), DIST = 9.5;
+    const S = Math.min(w, h) * (view.size ?? (spin ? 1.36 : 1.72)), flat = spin === 'left' || spin === 'right', DIST = 9.5;
     const tilt = p => rotAxis(rotAxis(p, 1, view.yaw), 0, view.pitch), toView = p => tilt(qrot(view.base, p)), cam = qrot(qinv(view.base), rotAxis(rotAxis([0,0,DIST], 0, -view.pitch), 1, -view.yaw));
-    const cx = spin === 'tilt' ? w/2 - S*.045 : w/2, cy = spin === 'left' ? h/2 - S*.035 : h/2;
+    const cx = spin === 'tilt' ? w/2 - S*.045 : w/2, cy = flat ? h/2 - S*.035 : h/2;
     g.fillStyle = '#0000001f'; g.beginPath(); g.ellipse(cx, cy + S*.245, S*.24, S*.035, 0, 0, 7); g.fill();
     const ax = turn ? AX[turn.face] : 1, lay = turn ? SG[turn.face] : 9, ang = turn ? -SG[turn.face] * turn.angle : 0;
     const order = c => c > .5 ? [-1,0,1] : c < -.5 ? [1,0,-1] : [-1,1,0];
@@ -586,7 +630,10 @@ const Cube3D = (() => {
           const [u, v] = [0,1,2].filter(x => x !== A), cor = r => [[-r,-r],[r,-r],[r,r],[-r,r]].map(([p, q]) => { const o = c.slice(); o[A] += sg*.5; o[u] += p; o[v] += q; return o; });
           quad(cor(.5), api.body, 1);
           const id = c[A] === sg ? AT[c.join() + '|' + f] : undefined;
-          if (id !== undefined && colors[id]) quad(cor(.37), colors[id], S * .009);
+          const hot = marks?.focus.includes(id), dot = marks?.goal[id];
+          if (hot) quad(cor(.45), '#ff3fd0', S * .009);
+          if (id !== undefined && colors[id]) quad(cor(hot ? .31 : .37), colors[id], S * .009);
+          if (dot) { quad(cor(.17), '#141413', S * .012); quad(cor(.13), dot, S * .006); }
         }
       }
     }
@@ -600,8 +647,8 @@ const Cube3D = (() => {
       g.lineJoin = 'round'; g.lineWidth = S*.018; g.strokeStyle = '#141413'; g.stroke(); g.fillStyle = '#fff'; g.fill(); g.globalAlpha = 1;
     }
     if (spin && spin !== 'none') {                                      // gebogener Pfeil um den Würfel herum
-      const left = spin === 'left', A = left ? [.95, -.95] : [.35, 2.25], head = left ? -.36 : .36;
-      const at = (a, o) => { const v = left ? rotAxis([2.15*Math.sin(a), -1.72 + o, 2.15*Math.cos(a)], 0, view.pitch) : tilt([2.05 + o, 2.05*Math.cos(a), 2.05*Math.sin(a)]), k = S / (DIST - v[2]); return [cx + v[0]*k, cy - v[1]*k]; };
+      const roll = spin[0] === 'r' && !flat, back = spin === 'left' || spin === 'rollL', A = (roll ? [-1.1, 1.1] : flat ? [-.95, .95] : [.35, 2.25]).map(x => back ? -x : x), head = back ? -.36 : .36;
+      const at = (a, o) => { const v = roll ? tilt([(2.05 + o)*Math.sin(a), (2.05 + o)*Math.cos(a), 0]) : flat ? rotAxis([2.15*Math.sin(a), -1.72 + o, 2.15*Math.cos(a)], 0, view.pitch) : tilt([2.05 + o, 2.05*Math.cos(a), 2.05*Math.sin(a)]), k = S / (DIST - v[2]); return [cx + v[0]*k, cy - v[1]*k]; };
       const n = 18, end = A[1] - head, arc = o => Array.from({ length: n+1 }, (_, i) => at(A[0] + (end - A[0])*i/n, o));
       const path = [...arc(.19), at(end, .46), at(A[1], 0), at(end, -.46), ...arc(-.19).reverse()];
       g.beginPath(); path.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath();
@@ -611,6 +658,199 @@ const Cube3D = (() => {
   const api = { draw, quat, qmul, slerp, body: '#141413' };
   return api;
 })();
+</script>
+<script>
+// Lernmodus: löst den Würfel wie ein Mensch (Ebene für Ebene) und erklärt jeden Zug.
+// plan(core, base, names) liefert Bilder (Frames): { phase, kind: 'intro'|'case'|'rot'|'move'|'done', state, move, title, text, after, focus, goal, algo, i, rep, grp }
+// state = 54 Farb-Labels vor dem Zug (Reihenfolge U R F D L B). Auch die Mittelsteine wandern, wenn der ganze Würfel gedreht wird.
+const Learn = (() => {
+  const U = 0, R = 9, F = 18, D = 27, L = 36, B = 45;
+  // ---- Züge und Würfeldrehungen als Vertauschung der 54 Felder ----
+  const NRM = [[0,1,0],[1,0,0],[0,0,1],[0,-1,0],[-1,0,0],[0,0,-1]], ST = [];
+  for (let f = 0; f < 6; f++) for (let i = 0; i < 9; i++) { const r = i/3|0, c = i%3; ST.push([[[c-1,1,r-1],[1,1-r,1-c],[c-1,1-r,1],[c-1,-1,1-r],[-1,1-r,c-1],[1-c,1-r,-1]][f], NRM[f]]); }
+  const key = s => s.flat().map(v => v + 0).join(), IDX = {}; ST.forEach((s, i) => IDX[key(s)] = i);
+  function quarter(n, all) { const rot = v => { const d = v[0]*n[0]+v[1]*n[1]+v[2]*n[2], x = [n[1]*v[2]-n[2]*v[1], n[2]*v[0]-n[0]*v[2], n[0]*v[1]-n[1]*v[0]]; return v.map((_, i) => n[i]*d - x[i] + 0); };
+    const from = ST.map((_, i) => i); ST.forEach((s, i) => { if (all || s[0][0]*n[0]+s[0][1]*n[1]+s[0][2]*n[2] === 1) from[IDX[key([rot(s[0]), rot(s[1])])]] = i; }); return from; }
+  const BASE = {}; 'URFDLB'.split('').forEach((f, i) => BASE[f] = quarter(NRM[i])); BASE.y = quarter(NRM[0], true); BASE.x = quarter(NRM[1], true); BASE.z = quarter(NRM[2], true);
+  const turn = (s, m) => { for (let k = m[1] === '2' ? 2 : m[1] ? 3 : 1; k--;) s = BASE[m[0]].map(j => s[j]); return s; };
+  const run = (s, ms) => ms.reduce(turn, s), isRot = m => 'xyz'.includes(m[0]);
+  const YS = ['', 'y', "y'", 'y2'], US = ['', 'U', "U'", 'U2'], one = m => m ? [m] : [];
+
+  // ---- Die sieben Tricks ----
+  const seq = s => s.split(' ');
+  const ALGO = {
+    trick: { name: 'Aufzug-Trick', moves: seq("R U R' U'"), use: 'Bringt eine Ecke nach unten an ihren Platz. Der Aufzug fährt hoch, die Ecke steigt ein, der Aufzug fährt runter.' },
+    rechts: { name: 'Rechts-Einparker', moves: seq("U R U' R' U' F' U F"), use: 'Parkt eine Kante von oben in die mittlere Reihe, auf der rechten Seite.' },
+    links: { name: 'Links-Einparker', moves: seq("U' L' U L U F U' F'"), use: 'Genau dasselbe, nur auf der linken Seite.' },
+    kreuz: { name: 'Kreuz-Trick', moves: seq("F R U R' U' F'"), use: 'Macht oben das Kreuz. In der Mitte steckt der Aufzug-Trick. Davor: Tür auf. Danach: Tür zu.' },
+    kanten: { name: 'Kanten-Tausch', moves: seq("R U R' U R U2 R' U"), use: 'Zwei Kanten oben tauschen die Plätze.' },
+    ecken: { name: 'Ecken-Karussell', moves: seq("U R U' L' U R' U' L"), use: 'Drei Ecken oben fahren im Kreis. Die Ecke vorne rechts bleibt sitzen.' },
+    dreh: { name: 'Ecken-Kreisel', moves: seq("R' D' R D"), use: 'Dreht die Ecke oben rechts auf der Stelle. Immer zweimal hintereinander machen.' },
+  };
+  const PARK = (weg, seite) => [`Die Kante fährt kurz nach ${weg}. So hast du Platz zum Arbeiten.`, 'Ihr Parkplatz kommt hoch. Die fertige Ecke darunter fährt mit.', 'Die Kante kommt zurück nach vorne.', `${seite} wieder runter. Jetzt stehen Kante und Ecke nebeneinander: Sie sind ein Paar!`, 'Das Paar geht kurz zur Seite.', 'Vorne aufmachen: Der leere Parkplatz kommt nach oben.', 'Das Paar fährt genau über den Parkplatz.', 'Vorne wieder zu. Das Paar rutscht zusammen hinein.'];
+  const WHY = {
+    trick: ['Der Aufzug fährt hoch. Deine Ecke rückt solange nach hinten.', 'Deine Ecke kommt nach vorne und steigt in den Aufzug ein.', 'Der Aufzug fährt runter und nimmt deine Ecke mit.', 'Oben zurückdrehen. So steht wieder alles wie vorher.'],
+    rechts: PARK('links', 'Rechts'), links: PARK('rechts', 'Links'),
+    kreuz: ['Tür auf! Vorne drehen, damit oben etwas in Bewegung kommt.', 'Jetzt kommt der Aufzug-Trick, den kennst du schon. Hoch …', '… nach links …', '… runter …', '… und zurück.', 'Tür zu! Oben sind jetzt zwei Kanten umgeklappt. Unten ist alles heil.'],
+    kanten: ['Rechts hoch: Ein fertiges Paar kommt kurz nach oben.', 'Das Paar geht nach vorne.', 'Rechts wieder runter, aber ohne das Paar.', 'Das Paar geht weiter nach links.', 'Rechts hoch: Der leere Platz vom Paar kommt nach oben.', 'Oben zweimal drehen: Das Paar kommt zurück zu seinem Platz.', 'Rechts runter. Unten ist alles wieder heil, und oben haben Kanten getauscht!', 'Oben noch einmal weiter, damit die Farben an den Seiten passen.'],
+    ecken: ['Alle Ecken rücken ein Stück weiter.', 'Rechts hoch: Eine Ecke steigt aus.', 'Oben zurück.', 'Links hoch: Hier passiert dasselbe.', 'Oben wieder nach links.', 'Rechts wieder runter.', 'Oben zurück.', 'Links wieder runter. Drei Ecken sind im Kreis gefahren!'],
+    dreh: ['Die Ecke oben rechts fährt nach unten.', 'Unten schiebst du sie nach links, aus dem Weg.', 'Rechts wieder hoch, ohne die Ecke.', 'Unten zurück: Die Ecke steht jetzt unter ihrem Platz.'],
+    // Zweiter Durchgang: Die Ecke startet unten, also passiert mit ihr etwas anderes
+    trick2: ['Der Aufzug bringt deine Ecke von unten wieder hoch.', 'Oben steigt sie aus und geht nach links.', 'Der Aufzug fährt ohne sie runter.', 'Oben zurück: Die Ecke steht wieder über ihrem Platz, aber anders gedreht.'],
+    dreh2: ['Die Ecke weicht unten nach hinten aus.', 'Unten kommt sie wieder nach vorne.', 'Rechts hoch: Die Ecke ist zurück und hat sich ein Stück gedreht!', 'Unten zurückdrehen.'],
+  };
+
+  const PHASES = ['Blume', 'Kreuz', 'Untere Ecken', 'Mittlere Reihe', 'Oberes Kreuz', 'Obere Kanten', 'Ecken ordnen', 'Ecken drehen'];
+
+  function plan(core, base, names) {
+    const { EF, CF } = core, ADJ = ['weiße', 'rote', 'grüne', 'gelbe', 'orange', 'blaue'], WORD = ['weiß', 'rot', 'grün', 'gelb', 'orange', 'blau'];
+    const adj = l => ADJ[names[l]], word = l => WORD[names[l]], Cap = t => t[0].toUpperCase() + t.slice(1), Noun = l => Cap(word(l));
+    let s = base.slice(), phase = 0, grp = 0, cur = {}; const out = [];
+    const mid = f => s[f*9 + 4];
+    const id = cols => cols.slice().sort().join(''), cols = t => t.map(k => s[k]);
+    const W = names.indexOf(0) >= 0 ? names.indexOf(0) : base[4], homeOf = t => t.map(k => s[(k / 9 | 0) * 9 + 4]), solved = t => cols(t).join() === homeOf(t).join();
+    const pieceName = c => { const o = c.slice().sort((a, b) => (b === W) - (a === W)); return o.slice(0, -1).map(word).join('-') + '-' + adj(o.at(-1)); };
+    const push = f => out.push({ phase, grp, state: s.slice(), focus: cur.focus || [], goal: !!cur.goal, note: cur.note || '', view: cur.algo || '', ...f });
+    const intro = (p, title, text) => { phase = p; grp++; cur = {}; push({ kind: 'intro', title, text }); };
+    const open = (title, text, o = {}) => { grp++; cur = o; push({ kind: 'case', title, text, algo: o.algo }); };
+    const step = (m, text, o = {}) => { push({ kind: isRot(m) ? 'rot' : 'move', move: m, text, ...o }); s = turn(s, m); };
+    const algo = (name, rep, last) => { const a = ALGO[name], slot = name === 'trick' ? C.DFR : name === 'dreh' ? C.DFR : null, why = slot && has(s, slot, cur.focus[0]) ? WHY[name + '2'] : WHY[name]; a.moves.forEach((m, i) => { const end = i === a.moves.length - 1, next = end ? run(s, [m]) : null; step(m, !cur.goal && i === 3 && (name === 'rechts' || name === 'links') ? 'Wieder runter. Kante und Ecke stehen jetzt nebeneinander und fahren zusammen weiter.' : why[i], { algo: name, i, rep, after: end && last ? last(next) : undefined }); }); };
+    const best = list => list.sort((a, b) => a.cost - b.cost)[0];
+    const rotCost = y => y ? 1 : 0, view = (y, u = '') => run(s, [...one(y), ...one(u)]);
+    const E = { UF: EF[1], UR: EF[0], UB: EF[3], UL: EF[2], FR: EF[8], DF: EF[5], FL: EF[9] }, C = { UFR: CF[0], DFR: CF[4] };
+    const has = (st, t, c) => id(t.map(k => st[k])) === id(c);
+
+    // Haltung: Weiß nach unten
+    { const p = [0,1,2,3,4,5].find(f => mid(f) === W); phase = 0;
+      cur = {}; push({ kind: 'intro', title: 'So lernst du es', text: 'Wir bauen den Würfel wie ein Haus: erst unten, dann die Mitte, dann das Dach. Du brauchst nur sieben Tricks. Ich zeige dir jeden Schritt und sage dir, warum wir ihn machen.' });
+      cur = { focus: [cols(E.UF)], note: 'Pink umrandet: eine Kante.' }; push({ kind: 'intro', title: 'Das ist eine Kante', text: 'Eine Kante hat zwei Farben. Die Steine genau in der Mitte einer Seite haben nur eine Farbe. Sie bleiben immer in der Mitte und zeigen dir, welche Farbe die Seite bekommt.' });
+      cur = { focus: [cols(C.UFR)], note: 'Pink umrandet: eine Ecke.' }; push({ kind: 'intro', title: 'Das ist eine Ecke', text: 'Eine Ecke hat drei Farben. Kanten bleiben immer Kanten, und Ecken bleiben immer Ecken.' }); cur = {};
+      if (p !== 3) {
+        const say = `${Noun(W)} kommt nach unten. Dort bauen wir zuerst. Oben siehst du dann immer, was noch fehlt.`;
+        if (p === 2 || p === 5) step('y', 'Erst einmal nach links drehen.'); const q = [0,1,2,3,4,5].find(f => mid(f) === W); step(q === 0 ? 'z2' : q === 1 ? 'z' : "z'", say); } }
+    const Y = mid(0), crossDone = () => [EF[4], EF[5], EF[6], EF[7]].every(solved);
+
+    // ---- 1 Blüte ----
+    intro(0, 'Etappe 1: Die Blume', `Wir bauen oben eine Blume. Die ${adj(Y)} Mitte ist innen, vier Kanten mit ${Noun(W)} sind die Blätter. Warum oben? Da kannst du noch nichts kaputt machen.`);
+    const petal = (st, t) => st[t[0]] === W, white = () => EF.filter(t => cols(t).includes(W)).map(cols);
+    if (crossDone()) out.at(-1).after = 'Das Kreuz unten ist schon fertig. Die Blume brauchst du nicht mehr!';
+    else for (let guard = 0; guard < 12; guard++) {
+      const count = [0,1,2,3].filter(i => petal(s, EF[i])).length; if (count === 4) break;
+      const list = [];
+      for (const c of white()) for (const y of YS) { const v = view(y);
+        const add = (type, free, moves) => { const u = US.find(u => !petal(turnIf(v, u), free)); list.push({ c, y, type, u, cost: rotCost(y)*.6 + (u ? 1 : 0) + moves }); };
+        // Drehungen oben verschieben Kanten der oberen Ebene, deshalb wird im Fall „oben verkehrt“ erst danach Platz gemacht
+        if (has(v, E.FR, c)) v[E.FR[0]] === W ? add('mitteR', E.UR, 1) : add('mitteF', E.UF, 1);
+        if (has(v, E.DF, c)) v[E.DF[0]] === W ? add('unten', E.UF, 1) : add('untenSeite', E.UF, 2.2);
+        if (has(v, E.UF, c) && v[E.UF[1]] === W) list.push({ c, y, type: 'obenSeite', u: '', cost: rotCost(y)*.6 + 2.2 }); }
+      const p = best(list), n = pieceName(p.c), nth = `Blatt ${count + 1} von 4`;
+      const where = { mitteR: `Sie steckt in der mittleren Reihe. Mit einer Drehung klappt ${Noun(W)} nach oben.`, mitteF: `Sie steckt in der mittleren Reihe. Mit einer Drehung klappt ${Noun(W)} nach oben.`, unten: `Sie liegt ganz unten, und ${Noun(W)} schaut nach unten. Zweimal drehen, dann ist sie oben.`, untenSeite: `Sie liegt unten, aber ${Noun(W)} schaut zur Seite. Drehst du sie direkt hoch, ist sie falsch herum. Deshalb machen wir einen kleinen Umweg.`, obenSeite: `Sie ist schon oben, aber falsch herum. Wir holen sie raus und setzen sie richtig herum wieder ein.` }[p.type];
+      open(`${nth}: die ${n} Kante`, where, { focus: [p.c] }); if (p.y) step(p.y, 'Dreh den ganzen Würfel. Die Kante soll nach vorne, da kommst du gut dran.');
+      const room = t => { const u = US.find(u => !petal(turnIf(s, u), t)); if (u) step(u, 'Halt, hier sitzt schon ein Blatt! Dreh oben weiter, bis der Platz frei ist. Sonst fällt es wieder raus.'); };
+      const fin = { after: `${count + 1} von 4 Blättern sitzen.` }, up = () => { room(E.UR); step('R', `${Noun(W)} schaut nach vorne. Drehst du rechts hoch, klappt ${Noun(W)} nach oben.`, fin); };
+      if (p.type === 'mitteR') up();
+      if (p.type === 'mitteF') { room(E.UF); step("F'", `${Noun(W)} schaut nach rechts. Drehst du vorne gegen die Uhr, klappt ${Noun(W)} nach oben.`, fin); }
+      if (p.type === 'unten') { room(E.UF); step('F2', `Zweimal vorne drehen: Was unten war, ist jetzt oben.`, fin); }
+      if (p.type === 'untenSeite') { room(E.UF); step("F'", 'Die Kante geht in die mittlere Reihe, nach rechts.'); up(); }
+      if (p.type === 'obenSeite') { step('F', 'Die Kante geht in die mittlere Reihe, nach rechts.'); up(); }
+    }
+    // ---- 2 Kreuz ----
+    intro(1, 'Etappe 2: Das Kreuz', `Jetzt klappen wir die Blätter nach unten. Jedes Blatt hat noch eine zweite Farbe. Die muss zur Mitte der Seite passen. So wird das Kreuz gleich richtig.`);
+    if (crossDone()) out.at(-1).after = 'Schon fertig, weiter geht’s.';
+    else for (let n = 1; n <= 4; n++) {
+      const list = []; for (const t of EF.slice(0, 4)) if (petal(s, t)) { const c = cols(t), side = c[1]; for (const y of YS) if (view(y)[F+4] === side) for (const u of US) if (has(view(y, u), E.UF, c)) list.push({ c, side, y, u, cost: rotCost(y) + (u ? 1 : 0) }); }
+      const p = best(list); open(`Die ${pieceName(p.c)} Kante`, `Ihre zweite Farbe ist ${Noun(p.side)}. Also gehört sie unter die ${adj(p.side)} Mitte.`, { focus: [p.c], goal: true });
+      if (p.y) step(p.y, `Dreh den ganzen Würfel, bis die ${adj(p.side)} Mitte vorne ist.`); if (p.u) step(p.u, `Dreh nur oben, bis die Kante über der ${adj(p.side).replace(/e$/, 'en')} Mitte steht. Jetzt haben beide die gleiche Farbe.`);
+      step('F2', `Zweimal vorne drehen: Die Kante klappt nach unten.`, { after: n === 4 ? `Das Kreuz unten ist fertig!` : `${n} von 4 Teilen vom Kreuz sind fertig.` });
+    }
+    // ---- 3 weiße Ecken ----
+    intro(2, 'Etappe 3: Die unteren Ecken', 'Jetzt fehlen unten noch vier Ecken. Dafür lernst du den Aufzug-Trick: hoch, links, runter, rechts. Das ist der wichtigste Trick von allen!');
+    const low = () => [CF[4], CF[5], CF[6], CF[7]].filter(solved).length; if (low() === 4) out.at(-1).after = 'Alle vier sitzen schon.';
+    for (let guard = 0; low() < 4 && guard < 9; guard++) {
+      const list = []; for (const t of CF.slice(0, 4)) if (cols(t).includes(W)) { const c = cols(t); for (const y of YS) { const v = view(y); if (id([v[D+4], v[F+4], v[R+4]]) === id(c)) for (const u of US) if (has(view(y, u), C.UFR, c)) list.push({ c, y, u, cost: rotCost(y) + (u ? 1 : 0) }); } }
+      if (!list.length) {
+        const c = cols(CF.slice(4).find(t => !solved(t))), y = YS.find(y => has(view(y), C.DFR, c)); open(`Die ${pieceName(c)} Ecke sitzt falsch`, 'Sie ist schon unten, aber nicht richtig. Wir holen sie mit dem Aufzug wieder nach oben. Dann setzen wir sie richtig ein.', { focus: [c], algo: 'trick' });
+        if (y) step(y, 'Dreh den ganzen Würfel, bis die Ecke vorne rechts unten ist.'); algo('trick', 1, () => 'Die Ecke ist oben. Gleich kommt sie richtig rein.'); continue;
+      }
+      const p = best(list), done = low(); open(`Die ${pieceName(p.c)} Ecke`, `Schau auf ihre Farben: Sie gehört zwischen die ${p.c.filter(x => x !== W).map(x => adj(x)).join(' und die ')} Seite. Wir stellen sie darüber. Dann fährt der Aufzug, bis ${Noun(W)} nach unten schaut.`, { focus: [p.c], goal: true, algo: 'trick' });
+      if (p.y) step(p.y, 'Dreh den ganzen Würfel, bis ihr Platz unten vorne rechts ist.'); if (p.u) step(p.u, 'Dreh oben, bis die Ecke genau über ihrem Platz steht.');
+      for (let r = 1; r <= 5; r++) { algo('trick', r, st => C.DFR.every(k => st[k] === st[(k/9|0)*9 + 4]) ? `Die Ecke sitzt! ${done + 1} von 4 sind fertig, und das Kreuz ist noch heil.` : has(st, C.DFR, p.c) ? 'Die Ecke ist unten, aber noch verdreht. Jede Fahrt dreht sie ein Stück. Also nochmal!' : 'Die Ecke ist wieder oben, aber schon ein Stück gedreht. Nochmal!'); if (solved(C.DFR)) break; }
+    }
+    // ---- 4 mittlere Reihe ----
+    const midE = () => EF.slice(8).filter(solved).length;
+    intro(3, 'Etappe 4: Die mittlere Reihe', `Unten ist fertig. Jetzt parken wir vier Kanten in der Mitte ein. Wir suchen oben Kanten ohne ${Noun(Y)}, denn ${Noun(Y)} gehört aufs Dach. Der Trick: Die Kante trifft eine Ecke, und beide fahren zusammen hinein.`);
+    if (midE() === 4) out.at(-1).after = 'Alle vier sitzen schon.';
+    for (let guard = 0; midE() < 4 && guard < 9; guard++) {
+      const list = []; for (const t of EF.slice(0, 4)) { const c = cols(t); if (c.includes(Y)) continue; for (const y of YS) if (view(y)[F+4] === c[1]) for (const u of US) { const v = view(y, u); if (has(v, E.UF, c) && v[E.UF[1]] === c[1]) list.push({ c, y, u, dir: v[R+4] === c[0] ? 'rechts' : 'links', cost: rotCost(y) + (u ? 1 : 0) }); } }
+      if (!list.length) {
+        const c = cols(EF.slice(8).find(t => !solved(t))), y = YS.find(y => has(view(y), E.FR, c)); open(`Die ${pieceName(c)} Kante sitzt falsch`, 'Sie steckt schon in der Mitte, aber falsch. Wir parken eine andere Kante dort ein. Dann kommt diese hier heraus.', { focus: [c], algo: 'rechts' });
+        if (y) step(y, 'Dreh den ganzen Würfel, bis die falsche Kante vorne rechts ist.'); algo('rechts', 1, () => 'Die Kante ist jetzt oben. Unten ist alles noch heil.'); continue;
+      }
+      const p = best(list), done = midE(); open(`Die ${pieceName(p.c)} Kante`, `Vorne ist sie ${word(p.c[1])}, oben ${word(p.c[0])}. Vorne muss sie zur Mitte passen. Die Farbe oben sagt dir, wohin sie will: Die ${adj(p.c[0])} Seite ist ${p.dir}.`, { focus: [p.c], goal: true, algo: p.dir });
+      if (p.y) step(p.y, `Dreh den ganzen Würfel, bis die ${adj(p.c[1])} Mitte vorne ist.`); if (p.u) step(p.u, `Dreh oben, bis die Kante über der ${adj(p.c[1]).replace(/e$/, 'en')} Mitte steht.`);
+      algo(p.dir, 1, () => done === 3 ? 'Zwei Reihen sind ganz fertig!' : `${done + 1} von 4 Kanten sitzen. Unten ist alles noch heil.`);
+    }
+    // ---- 5 gelbes Kreuz ----
+    const up = () => [1,3,5,7].map(k => s[k] === Y), nUp = () => up().filter(Boolean).length;
+    intro(4, 'Etappe 5: Das obere Kreuz', `Jetzt kommt das Dach! Wir bauen oben ein Kreuz in ${Noun(Y)}. Du kennst den Aufzug-Trick schon. Neu ist nur: vorher Tür auf, nachher Tür zu. Die Ecken sind noch egal.`);
+    if (nUp() === 4) out.at(-1).after = 'Das Kreuz ist schon da.';
+    for (let guard = 0; nUp() < 4 && guard < 4; guard++) {
+      const n = nUp(), line = n === 2 && (up()[0] === up()[3]), shape = n === 0 ? 'Nur der Punkt in der Mitte' : line ? 'Eine Linie' : 'Ein Winkel';
+      open(shape, n === 0 ? `Oben schaut noch keine Kante mit ${Noun(Y)} zu dir hoch. Der Kreuz-Trick klappt immer zwei Kanten um. Erst kommt ein Winkel, dann eine Linie, dann das Kreuz.` : line ? 'Eine Linie muss quer liegen, wie ein Strich von links nach rechts. Noch einmal der Trick, dann ist das Kreuz fertig.' : 'Der Winkel sieht aus wie eine Uhr um neun. Er muss nach hinten und nach links zeigen. Der Trick macht daraus eine Linie.', { algo: 'kreuz' });
+      const u = n === 0 ? '' : US.find(u => { const v = view('', u); return line ? v[3] === Y && v[5] === Y : v[1] === Y && v[3] === Y; }); if (u) step(u, line ? 'Dreh oben, bis die Linie quer liegt, von links nach rechts.' : 'Dreh oben, bis der Winkel nach hinten und nach links zeigt.');
+      algo('kreuz', 1, st => { const m = [1,3,5,7].filter(k => st[k] === Y); return m.length === 4 ? 'Das Kreuz ist da, und unten ist alles noch heil!' : m.length === 2 && (m[0] === 1) === (m[1] === 7) ? 'Jetzt ist es eine Linie.' : 'Jetzt ist es ein Winkel.'; });
+    }
+    // ---- 6 gelbe Kanten ----
+    const SIDE = [F, R, B, L], ok = st => SIDE.map(f => st[f+1] === st[f+4]), nOk = st => ok(st).filter(Boolean).length;
+    intro(5, 'Etappe 6: Kanten an die richtige Seite', 'Das Kreuz ist da. Aber passen die Kanten auch zu den Farben an der Seite? Wir drehen oben, bis mindestens zwei passen. Die anderen tauschen wir.');
+    for (let guard = 0; nOk(s) < 4 && guard < 5; guard++) {
+      const us = US.map(u => ({ u, n: nOk(view('', u)) })).sort((a, b) => b.n - a.n || (a.u ? 1 : 0) - (b.u ? 1 : 0))[0];
+      if (us.n === 4) { open('Nur noch zurechtdrehen', 'Alle Kanten stehen schon richtig nebeneinander.', {}); step(us.u, 'Dreh oben, bis alle vier Farben zur Seite passen.', { after: 'Alle vier Kanten passen.' }); break; }
+      const o = ok(view('', us.u)), opp = o[0] === o[2];
+      open(opp ? 'Zwei Kanten gegenüber passen' : 'Zwei Kanten nebeneinander passen', opp ? 'So kann man sie nicht direkt tauschen. Wir machen den Trick einmal. Danach passen zwei, die nebeneinander sind.' : 'Die zwei richtigen kommen nach hinten und nach rechts. Der Trick tauscht dann die anderen zwei.', { algo: 'kanten', focus: SIDE.flatMap((f, i) => o[i] ? [[Y, view('', us.u)[f+1]]] : []), note: 'Pink umrandet: diese Kanten passen zu ihrer Mitte.' });
+      if (us.u) step(us.u, 'Dreh oben, bis zwei Kanten zu ihren Mitten passen.');
+      const y = opp ? '' : YS.find(y => { const v = ok(view(y)); return v[1] && v[2]; }); if (y) step(y, 'Dreh den ganzen Würfel, bis die passenden Kanten hinten und rechts sind.');
+      algo('kanten', 1, st => nOk(st) === 4 ? 'Alle vier Kanten passen jetzt!' : 'Getauscht! Jetzt passen gleich zwei, die nebeneinander sind.');
+    }
+    if (out.at(-1).kind === 'intro') out.at(-1).after = 'Alle Kanten passen schon.';
+    // ---- 7 Ecken ordnen ----
+    const top = CF.slice(0, 4), right = (st, t) => id(t.map(k => st[k])) === id(t.map(k => st[(k/9|0)*9+4])), nR = st => top.filter(t => right(st, t)).length;
+    intro(6, 'Etappe 7: Ecken an ihren Platz', 'Jede Ecke soll zu ihren drei Farben. Sie darf dabei noch verdreht sein, das machen wir danach. Immer nur eine Sache auf einmal!');
+    if (nR(s) === 4) out.at(-1).after = 'Alle Ecken stehen schon richtig.';
+    for (let guard = 0; nR(s) < 4 && guard < 4; guard++) {
+      const any = nR(s) > 0; open(any ? 'Eine Ecke steht richtig' : 'Keine Ecke steht richtig', any ? 'Halte sie vorne rechts, da bleibt sie sitzen. Die anderen drei fahren Karussell.' : 'Dann fahren wir einfach einmal Karussell. Danach steht genau eine Ecke richtig.', { algo: 'ecken', focus: any ? [cols(top.find(t => right(s, t)))] : [], note: any ? 'Pink umrandet: diese Ecke steht schon richtig.' : '' });
+      const y = any ? YS.find(y => right(view(y), C.UFR)) : ''; if (y) step(y, 'Dreh den ganzen Würfel, bis die richtige Ecke vorne rechts oben ist.');
+      algo('ecken', 1, st => nR(st) === 4 ? 'Alle vier Ecken sind am richtigen Platz!' : nR(st) === 1 ? 'Eine Ecke steht richtig. Die anderen fahren noch eine Runde.' : 'Weiter geht’s.');
+    }
+    // ---- 8 Ecken drehen ----
+    const twisted = st => top.filter(t => st[t[0]] !== Y).length;
+    intro(7, 'Etappe 8: Ecken fertig drehen', `Das ist die letzte Etappe! Der Kreisel dreht eine Ecke, bis ${Noun(Y)} oben ist. Keine Angst: Unten sieht es zwischendurch kaputt aus. Am Ende ist alles wieder heil. Halte den Würfel ab jetzt immer gleich.`);
+    if (!twisted(s)) out.at(-1).after = 'Alle Ecken sind schon richtig gedreht.';
+    for (let guard = 0; twisted(s) && guard < 4; guard++) {
+      const u = US.find(u => view('', u)[C.UFR[0]] !== Y), left = twisted(s), c = C.UFR.map(k => view('', u)[k]);
+      open(`Noch ${left} ${left === 1 ? 'verdrehte Ecke' : 'verdrehte Ecken'}`, `Die ${pieceName(c)} Ecke ist dran. Mach den Kreisel, bis ${Noun(Y)} oben ist. Das sind immer zwei oder vier Runden.`, { algo: 'dreh', focus: [c] });
+      if (u) step(u, 'Dreh nur oben, bis eine verdrehte Ecke vorne rechts ist. Der Rest vom Würfel bleibt still.');
+      for (let r = 1; r <= 4; r++) { algo('dreh', r, st => r % 2 ? 'Die Ecke ist gerade unten. Noch eine Runde holt sie zurück.' : st[C.UFR[0]] === Y ? (left === 1 ? 'Die letzte Ecke ist gedreht, und unten ist alles wieder heil!' : `${Noun(Y)} ist oben. Unten sieht es noch wild aus, das muss so sein.`) : 'Die Ecke ist zurück, aber noch nicht richtig herum. Noch zwei Runden!'); if (r % 2 === 0 && s[C.UFR[0]] === Y) break; }
+    }
+    const lastU = US.find(u => solvedAll(view('', u))); if (lastU) { open('Letzte Drehung', 'Oben ist alles richtig. Es steht nur noch schief.', {}); step(lastU, 'Dreh oben, bis die Seiten passen.', { after: 'Fertig!' }); }
+    grp++; cur = {}; push({ kind: 'done', title: 'Gelöst!', text: 'Du hast den ganzen Würfel geschafft! Verdreh ihn und probier es nochmal. Vielleicht schaffst du die Blume und das Kreuz schon ohne Hilfe?' });
+    return out;
+  }
+  const turnIf = (s, m) => m ? turn(s, m) : s;
+  const solvedAll = st => st.every((x, i) => x === st[(i/9|0)*9 + 4]);
+  // Felder, an denen ein Stein gerade sitzt (cols = seine Farben) und an die er gehört
+  function locate(core, state, c) { const k = c.slice().sort().join(''), list = c.length === 3 ? core.CF : core.EF; return { now: list.find(t => t.map(i => state[i]).sort().join('') === k), home: list.find(t => t.map(i => state[(i/9|0)*9 + 4]).sort().join('') === k) }; }
+  // Welche Felder sind in dieser Etappe wichtig? Der Rest wird abgedunkelt.
+  function lit(core, state, phase) {
+    const W = state[31], Y = state[4], on = Array(54).fill(phase >= 6); for (let f = 0; f < 6; f++) on[f*9 + 4] = true;
+    for (const t of core.EF) { const c = t.map(k => state[k]); t.forEach((k, i) => { if (c.includes(W) || (phase >= 3 && !c.includes(Y)) || phase >= 5 || (phase === 4 && c[i] === Y)) on[k] = true; }); }
+    if (phase >= 2) for (const t of core.CF) if (t.some(k => state[k] === W)) t.forEach(k => on[k] = true);
+    return on;
+  }
+  const solvedAt = (state, t) => t.every(i => state[i] === state[(i/9|0)*9 + 4]);
+  return { plan, ALGO, PHASES, turn, run, locate, lit, solvedAt, solvedAll };
+})();
+if (typeof module !== 'undefined') module.exports = Learn;
 </script>
 <script>
 {
@@ -628,12 +868,12 @@ STEPS.forEach((x, i) => x.base = i ? qmul(quat(...SPIN[x.move]), STEPS[i-1].base
 const NORMAL = [quat(0, Q), quat(1, -Q), [0,0,0,1], quat(0, -Q), quat(1, Q), quat(1, 2*Q)];   // Seite vorne in Normlage (U R F D L B)
 const MOVE = { left: ['Nach links drehen', 'Dreh den ganzen Würfel einmal nach links, die rechte Seite kommt nach vorne.'], tilt: ['Nach vorne kippen', 'Kipp den ganzen Würfel einmal zu dir, die Oberseite kommt nach vorne.'] };
 const TEXT = {
-  U: ['Obere Ebene nach links', 'Obere Ebene nach rechts'], D: ['Untere Ebene nach rechts', 'Untere Ebene nach links'],
+  U: ['Obere Reihe nach links', 'Obere Reihe nach rechts'], D: ['Untere Reihe nach rechts', 'Untere Reihe nach links'],
   R: ['Rechte Seite nach oben', 'Rechte Seite nach unten'], L: ['Linke Seite nach unten', 'Linke Seite nach oben'],
-  F: ['Vorderseite im Uhrzeigersinn', 'Vorderseite gegen den Uhrzeigersinn'], B: ['Hintere Ebene oben nach links', 'Hintere Ebene oben nach rechts'] };
-const HALF = { U: 'Obere Ebene', D: 'Untere Ebene', R: 'Rechte Seite', L: 'Linke Seite', F: 'Vorderseite', B: 'Hintere Ebene' };
+  F: ['Vorderseite drehen wie die Uhr', 'Vorderseite gegen die Uhr drehen'], B: ['Hintere Reihe oben nach links', 'Hintere Reihe oben nach rechts'] };
+const HALF = { U: 'Obere Reihe', D: 'Untere Reihe', R: 'Rechte Seite', L: 'Linke Seite', F: 'Vorderseite', B: 'Hintere Reihe' };
 
-const fresh = () => ({ mode: 'scan', photos: Array(6).fill(null), target: 0, jump: false, labels: null, names: same.slice(), doubt: [], note: '', sel: 2, paint: 0, moves: null, base: null, step: 0 });
+const fresh = () => ({ mode: 'scan', photos: Array(6).fill(null), target: 0, jump: false, labels: null, names: same.slice(), doubt: [], note: '', sel: 2, paint: 0, moves: null, base: null, step: 0, lesson: '', ls: 0, all: false });
 let S = fresh(), undo = [], pics = Array(6).fill(null), shot = null, src = null, busy = false;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const hex = l => l == null ? null : C[S.names[l]].hex, rgb = c => `rgb(${c.map(Math.round)})`, nameOf = s => C[S.names[s]].name;
@@ -645,30 +885,33 @@ const view = { base: [0,0,0,1], yaw: -.55, pitch: .5 }, goal = { base: [0,0,0,1]
 function colours() {
   if (S.mode === 'scan') return SOLVED.map((f, i) => S.photos[f] ? rgb(S.photos[f][i % 9]) : centre(i) ? C[f].hex : '#454540');
   if (S.mode === 'check') return S.labels.map(hex);
+  if (S.mode === 'learn') { const { state, phase, grp } = now(), on = S.all || grp < 2 ? null : Learn.lit(core, state, phase), hot = new Set(marks?.focus); return state.map((l, i) => !on || on[i] || hot.has(i) ? hex(l) : dim(hex(l))); }
   const n = anim ? S.step - 1 : S.step; return core.apply(S.base, S.moves.slice(0, n)).map(hex);
 }
-let cols = [];
-function tick(now) {
+const dim = h => rgb([1,3,5].map((k, i) => parseInt(h.slice(k, k+2), 16) * .3 + [58,58,54][i] * .7));
+let cols = [], marks = null;
+function tick(time) {
   raf = 0; let more = false;
-  for (const k of ['yaw', 'pitch']) { const d = goal[k] - view[k]; if (Math.abs(d) > .002) { view[k] += calm ? d : d * .14; more = true; } else view[k] = goal[k]; }
+  for (const k of ['yaw', 'pitch', 'size']) { if (goal[k] == null) { view[k] = undefined; continue; } view[k] ??= goal[k]; const d = goal[k] - view[k]; if (Math.abs(d) > .002) { view[k] += calm ? d : d * .14; more = true; } else view[k] = goal[k]; }
   let spin = null;
   if (guide) {                                       // Schleife: vorige Seite, drehen, neue Seite
-    guide.t0 ??= now; const t = calm ? 2500 : (now - guide.t0) % 4200, p = Math.min(1, Math.max(0, (t - 800) / 1200)), e = p*p*(3 - 2*p), [ax, an] = SPIN[guide.move];
+    guide.t0 ??= time; const t = calm ? 2500 : (time - guide.t0) % 4200, p = Math.min(1, Math.max(0, (t - 800) / 1200)), e = p*p*(3 - 2*p), [ax, an] = SPIN[guide.move];
     view.base = goal.base = qmul(quat(ax, an * e), guide.from); if (calm || t < 2900) spin = guide.move; if (!calm) more = true;
   } else { const d = Math.abs(view.base.reduce((s, x, i) => s + x*goal.base[i], 0)); if (d < .99999) { view.base = calm ? goal.base : slerp(view.base, goal.base, .14); more = true; } }
   if (anim) {
-    anim.t0 ??= now; const t = now - anim.t0, half = anim.mv[1] === '2', dur = half ? 900 : 650, p = Math.min(1, Math.max(0, (t - 650) / dur)), e = p*p*(3 - 2*p);
-    const prime = anim.mv[1] === "'";
-    turn = { face: 'URFDLB'.indexOf(anim.mv[0]), angle: calm ? 0 : e * Q * (half ? 2 : prime ? -1 : 1), prime, arrow: 1 };
-    if (p >= 1 && !calm) { anim = null; turn = null; cols = colours(); } else if (!calm) more = true;
+    anim.t0 ??= time; const t = time - anim.t0, half = anim.mv[1] === '2', dur = half ? 900 : 650, p = Math.min(1, Math.max(0, (t - (anim.quick ? 250 : 650)) / dur)), e = p*p*(3 - 2*p);
+    const prime = anim.mv[1] === "'", whole = ROTS[anim.mv];
+    if (whole) { spin = whole.spin; view.base = goal.base = calm ? [0,0,0,1] : quat(whole.axis, whole.angle * e); turn = null; }
+    else turn = { face: 'URFDLB'.indexOf(anim.mv[0]), angle: calm ? 0 : e * Q * (half ? 2 : prime ? -1 : 1), prime, arrow: 1 };
+    if (p >= 1 && !calm) { anim = null; turn = null; if (whole) { spin = null; view.base = goal.base = [0,0,0,1]; } if (S.mode === 'learn') settled(); cols = colours(); if (anim) more = true; } else if (!calm) more = true;
   } else turn = null;
   if (S.mode === 'scan' && src) Cube3D.draw($('mini'), cols, view, null, guide ? spin || 'none' : null);
-  else if (!shot) Cube3D.draw($('cube'), cols, view, turn, guide ? spin || 'none' : null);
+  else if (!shot) Cube3D.draw($('cube'), cols, view, turn, guide ? spin || 'none' : spin, S.mode === 'learn' ? marks : null);
   if (more) wake();
 }
 function wake() { if (!raf) raf = requestAnimationFrame(tick); }
 function redraw() { cols = colours(); wake(); }
-function look(base, yaw, pitch) { const r = Math.PI*2; guide = null; Object.assign(goal, { base, pitch, yaw }); view.yaw -= Math.round((view.yaw - yaw) / r) * r; wake(); }
+function look(base, yaw, pitch) { const r = Math.PI*2; guide = null; Object.assign(goal, { base, pitch, yaw, size: S.mode === 'learn' ? goal.size : undefined }); view.yaw -= Math.round((view.yaw - yaw) / r) * r; wake(); }
 function faceView(slot) { look(NORMAL[slot], -.38, .34); }
 function scanView() { const st = STEPS[S.target]; look(st.base, -.38, .34); if (st.move && !S.jump && !S.photos[st.s]) guide = { from: STEPS[S.target-1].base, move: st.move }; }
 { let last = null; const c = $('cube');
@@ -821,7 +1064,7 @@ function drawCheck() {
   const p = core.parse(S.labels), marks = new Set(p.cells || S.doubt.flatMap((d, i) => d ? [i] : []));
   let hint = p.cube ? (NOTE[S.note] || (marks.size ? 'Bei den Feldern mit ? war die Farbe knapp. Schau dort kurz hin.' : 'Alles passt zusammen. Vergleiche kurz mit deinem Würfel.')) : ERR[p.error];
   if (p.error === 'count') { const off = p.counts.map((n, l) => n === 9 ? '' : `${nameOf(l)} ${n}-mal`).filter(Boolean); hint = `Jede Farbe muss genau 9-mal vorkommen. Jetzt: ${off.join(', ')}.`; }
-  $('check-hint').textContent = hint; $('btn-solve').disabled = !p.cube;
+  $('check-hint').textContent = hint; $('btn-solve').disabled = $('btn-learn').disabled = !p.cube;
   const place = { 0: '1/2', 4: '2/1', 2: '2/2', 1: '2/3', 5: '2/4', 3: '3/2' };
   $('net').innerHTML = [0,4,2,1,5,3].map(s => `<button data-s="${s}" style="grid-area:${place[s]}" ${s === S.sel ? 'aria-current="true"' : ''} aria-label="Seite ${SLOT[s]}, Mitte ${nameOf(s)}">${f9(i => hex(S.labels[s*9+i]), i => marks.has(s*9+i))}</button>`).join('');
   $('big').setAttribute('aria-label', 'Seite ' + SLOT[S.sel]);
@@ -837,6 +1080,21 @@ $('btn-undo').onclick = () => { [S.labels, S.doubt] = JSON.parse(undo.pop()); S.
 $('btn-turn').onclick = () => change(() => { for (const k of ['labels', 'doubt']) { const o = S[k].slice(S.sel*9, S.sel*9 + 9); Vision.ROT[1].forEach((j, i) => S[k][S.sel*9 + i] = o[j]); } });
 $('btn-again').onclick = () => { S.target = STEPS.findIndex(x => x.s === S.sel); S.jump = S.redo = true; S.mode = 'scan'; say(''); show(); };
 
+// ---- Vorlesen, Belohnung, Schutz vor Versehen ----
+const VKEY = KEY + '-stimme', tts = window.speechSynthesis; let voice = false; try { voice = localStorage.getItem(VKEY) === '1'; } catch {}
+function speak(t, add) { if (!voice || !tts) return; if (!add) tts.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'de-DE'; u.rate = .95; const v = tts.getVoices().find(x => x.lang?.startsWith('de')); if (v) u.voice = v; tts.speak(u); }
+function drawVoice() { document.querySelectorAll('.voice').forEach(b => { b.hidden = !tts; b.setAttribute('aria-pressed', voice); b.textContent = voice ? 'Vorlesen: an' : 'Vorlesen'; }); }
+document.querySelectorAll('.voice').forEach(b => b.onclick = () => { voice = !voice; try { localStorage.setItem(VKEY, voice ? '1' : '0'); } catch {} drawVoice(); if (!voice) return tts.cancel(); speak(S.mode === 'learn' ? `${$('l-title').textContent}. ${$('l-text').textContent}` : `${$('move-text').textContent}. ${$('move-sub').textContent}`); }); drawVoice();
+let partyRaf = 0;
+function party(n) {
+  if (calm) return; cancelAnimationFrame(partyRaf); const cv = $('confetti'), w = cv.width = innerWidth, h = cv.height = innerHeight, g = cv.getContext('2d'), t0 = performance.now(); cv.hidden = false;
+  const P = Array.from({ length: n }, () => ({ x: w * (.2 + Math.random() * .6), y: h * .3, vx: (Math.random() - .5) * w * .9, vy: -h * (.25 + Math.random() * .5), c: C[Math.random() * 6 | 0].hex, r: 5 + Math.random() * 5, s: Math.random() * 9 }));
+  (function step(now) { const t = Math.max(0, now - t0) / 1000; g.clearRect(0, 0, w, h); if (t > 2.2) { cv.hidden = true; return; }
+    for (const p of P) { g.save(); g.translate(p.x + p.vx*t, p.y + p.vy*t + h*.75*t*t); g.rotate(p.s + t*5); g.globalAlpha = Math.min(1, (2.2 - t) * 2); g.fillStyle = p.c; g.fillRect(-p.r, -p.r/2, 2*p.r, p.r); g.restore(); } partyRaf = requestAnimationFrame(step); })(t0);
+}
+// Löschende Knöpfe erst beim zweiten Tippen ausführen
+function twice(b, fn) { const label = b.textContent; let t = 0; const off = () => { clearTimeout(t); t = 0; b.textContent = label; }; b.onclick = () => { if (t) { off(); fn(); } else { b.textContent = 'Wirklich? Nochmal tippen'; t = setTimeout(off, 3500); } }; }
+
 // ---- Lösen ----
 let worker = null, wait = {}, nr = 0;
 try { worker = new Worker(URL.createObjectURL(new Blob([`const c=(${cubeCore})();c.init();onmessage=e=>{let r;try{r=c.solve(e.data.f)}catch(x){r=null}postMessage({id:e.data.id,r})}`], { type: 'text/javascript' })));
@@ -849,12 +1107,12 @@ async function compute() {
   busy = false; $('btn-solve').textContent = 'Lösung berechnen';
   if (S.mode === 'check') { Object.assign(S, { moves: r, base: f, step: 0, mode: 'solve' }); show(); }
 }
-function go(n, play) { S.step = Math.max(0, Math.min(S.moves.length, n)); anim = play && S.step ? { mv: S.moves[S.step-1] } : null; if (play) look([0,0,0,1], -.55, .5); show(true); }
+function go(n, play) { S.step = Math.max(0, Math.min(S.moves.length, n)); anim = play && S.step ? { mv: S.moves[S.step-1] } : null; if (play) look([0,0,0,1], -.55, .5); show(true); if (play) { speak(`${$('move-text').textContent}. ${S.step === S.moves.length ? $('move-sub').textContent : ''}`); if (S.step === S.moves.length) party(160); } }
 function drawSolve() {
   const n = S.moves.length, i = S.step, m = S.moves[i-1], end = i === n;
   $('move').hidden = !m; $('move').textContent = m || '';
   if (!m) { $('move-text').textContent = n ? `${nameOf(2)} zu dir, ${nameOf(0)} oben` : 'Schon gelöst'; $('move-sub').textContent = n ? `${n} Züge bis zur Lösung. Behalte diese Haltung die ganze Zeit bei.` : 'Hier gibt es nichts mehr zu drehen.'; }
-  else { $('move-text').textContent = m[1] === '2' ? HALF[m[0]] + ' halb herum (180°)' : TEXT[m[0]][m[1] ? 1 : 0];
+  else { $('move-text').textContent = m[1] === '2' ? HALF[m[0]] + ' zweimal drehen' : TEXT[m[0]][m[1] ? 1 : 0];
     $('move-sub').textContent = end ? 'Letzter Zug. Danach ist dein Würfel gelöst!' : `Zug ${i} von ${n}. ${nameOf(2)} zu dir, ${nameOf(0)} oben.`; }
   $('btn-prev').disabled = !i; $('btn-replay').disabled = !i; $('btn-next').disabled = end; $('btn-next').textContent = !n || (end && n) ? 'Fertig' : i ? 'Gedreht, weiter' : 'Los geht’s';
   $('moves').innerHTML = S.moves.map((x, k) => `<button data-n="${k+1}" class="${k+1 < i ? 'past' : ''}" ${k+1 === i ? 'aria-current="step"' : ''}>${x}</button>`).join('');
@@ -862,6 +1120,55 @@ function drawSolve() {
 $('btn-solve').onclick = compute; $('btn-next').onclick = () => go(S.step + 1, true); $('btn-prev').onclick = () => go(S.step - 1, true); $('btn-replay').onclick = () => go(S.step, true);
 $('moves').onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.n, true); };
 addEventListener('keydown', e => { if (S.mode !== 'solve') return; if (e.key === 'ArrowRight' && S.step < S.moves.length) go(S.step + 1, true); if (e.key === 'ArrowLeft' && S.step) go(S.step - 1, true); });
+
+// ---- Lernen ----
+const ROTS = { y: { spin: 'left', axis: 1, angle: -Q, sign: '←', text: 'Ganzen Würfel nach links' }, "y'": { spin: 'right', axis: 1, angle: Q, sign: '→', text: 'Ganzen Würfel nach rechts' }, y2: { spin: 'left', axis: 1, angle: -2*Q, sign: '2←', text: 'Ganzen Würfel zweimal nach links' },
+  z: { spin: 'rollR', axis: 2, angle: -Q, sign: '↻', text: 'Ganzen Würfel nach rechts kippen' }, "z'": { spin: 'rollL', axis: 2, angle: Q, sign: '↺', text: 'Ganzen Würfel nach links kippen' }, z2: { spin: 'rollR', axis: 2, angle: -2*Q, sign: '2↻', text: 'Ganzen Würfel auf den Kopf stellen' } };
+const WORD = { U: 'links', "U'": 'rechts', U2: '2-mal', R: 'hoch', "R'": 'runter', L: 'runter', "L'": 'hoch', D: 'rechts', "D'": 'links', F: 'Uhr', "F'": 'zurück' };
+let lesson = { key: '', frames: [] }, auto = 0, autoT = 0;
+function frames() {
+  const key = S.labels.join('') + S.names.join(''); if (S.lesson !== key) { S.lesson = key; S.ls = 0; }
+  if (lesson.key !== key) lesson = { key, frames: Learn.plan(core, S.labels, S.names) };
+  S.ls = Math.max(0, Math.min(lesson.frames.length - 1, S.ls)); return lesson.frames;
+}
+// Was gerade zu sehen ist: vor bzw. während der Drehung der alte Stand, danach der neue
+function now() { const f = frames()[S.ls]; return { ...f, state: f.move && !anim ? Learn.turn(f.state, f.move) : f.state }; }
+function mark() {
+  const f = now(); marks = { focus: [], goal: {} };
+  f.focus.forEach(c => { const { now: at, home } = Learn.locate(core, f.state, c); marks.focus.push(...at); if (f.goal && at !== home) home.forEach(k => marks.goal[k] = hex(f.state[(k/9|0)*9 + 4])); });
+}
+function settled() { mark(); drawAfter(); const done = frames()[S.ls].after; if (done && !auto) speak(done, true); if (auto > S.ls) autoT = setTimeout(() => { if (auto > S.ls && S.mode === 'learn') learnGo(S.ls + 1, true, true); }, 260); else { auto = 0; drawLearn(); } }
+function learnGo(n, play, keep) {
+  clearTimeout(autoT); if (!keep) auto = 0; const l = frames(); S.ls = Math.max(0, Math.min(l.length - 1, n)); const f = l[S.ls];
+  anim = play && f.move ? { mv: f.move, quick: !!keep } : null; show(true); learnView();
+  if (play && !keep) { speak(`${$('l-title').textContent}. ${f.text} ${!f.move && f.after || ''}`); if ((f.kind === 'intro' && f.phase) || f.kind === 'done') party(f.kind === 'done' ? 160 : 60); }
+}
+function learnView() {
+  const f = now(), left = f.view === 'links', at = marks.focus, seen = f.kind !== 'case' || !f.focus.length || at.some(k => k < 27), side = !seen && at.some(k => k >= 36 && k < 45);
+  look([0,0,0,1], side ? .95 : left ? .55 : -.55, !seen && !side ? -.5 : .5); goal.size = f.kind === 'rot' ? 1.36 : 1.66; wake();
+  $('view-note').hidden = seen; $('view-note').textContent = side ? 'Blick von links auf das Teil' : 'Blick von unten auf das Teil';
+}
+function drawAfter() { const f = frames()[S.ls], on = f.after && (!f.move || !anim || calm); $('l-after').hidden = !on; $('l-after').textContent = f.after || ''; }
+function drawLearn() {
+  const l = frames(), i = S.ls, f = l[i], next = l[i+1], rot = f.kind === 'rot', c = now().state, end = !next;
+  $('stages').innerHTML = Learn.PHASES.map((_, k) => `<i class="${k < f.phase || end ? 'past' : k === f.phase ? 'now' : ''}">★</i>`).join(''); $('stages').setAttribute('aria-label', `Etappe ${f.phase + 1} von 8`);
+  $('stage-name').textContent = end ? 'Alle 8 Sterne geschafft!' : `Etappe ${f.phase + 1} von 8: ${Learn.PHASES[f.phase]}`;
+  $('lmove').hidden = !f.move; $('lmove').textContent = f.move ? rot ? ROTS[f.move].sign : f.move : '';
+  $('l-title').textContent = f.move ? rot ? ROTS[f.move].text : f.move[1] === '2' ? HALF[f.move[0]] + ' zweimal drehen' : TEXT[f.move[0]][f.move[1] ? 1 : 0] : f.title;
+  $('l-move').textContent = f.move || !i ? `${!i ? 'Start' : rot ? 'Danach' : 'Haltung'}: ${nameOf((f.move ? Learn.turn(f.state, f.move) : c)[22])} zu dir, ${nameOf((f.move ? Learn.turn(f.state, f.move) : c)[4])} oben` : '';
+  $('l-text').textContent = f.text; drawAfter();
+  const a = Learn.ALGO[f.algo]; $('strip').hidden = !a;
+  if (a) { $('strip-name').textContent = a.name + (f.rep > 1 ? `, Runde ${f.rep}` : ''); $('strip-moves').innerHTML = a.moves.map((m, k) => `<i class="${f.move ? k < f.i ? 'past' : k === f.i ? 'now' : '' : ''}">${m}<small>${WORD[m]}</small></i>`).join(''); }
+  $('l-legend').textContent = f.note || (f.focus.length ? 'Pink umrandet: um dieses Teil geht es.' + (f.goal ? ' Der Punkt zeigt, wo welche Farbe hingehört.' : '') : '');
+  $('l-next').disabled = end; $('l-next').textContent = end ? 'Fertig' : f.kind === 'case' ? 'Zeig mir wie' : f.move ? 'Gedreht, weiter' : 'Weiter'; $('l-prev').disabled = !i; $('l-replay').disabled = !f.move;
+  const run = next?.algo && next.move && (next.i === 0 || f.algo === next.algo); $('l-run').hidden = !run || !!auto; $('l-dim').textContent = S.all ? 'Unwichtiges abdunkeln' : 'Alle Farben zeigen';
+}
+$('l-next').onclick = () => learnGo(S.ls + 1, true); $('l-prev').onclick = () => learnGo(S.ls - 1, false); $('l-replay').onclick = () => learnGo(S.ls, true);
+$('l-run').onclick = () => { const l = frames(); let e = S.ls + 1; while (l[e+1]?.move && l[e+1].algo === l[e].algo && l[e+1].i === l[e].i + 1) e++; auto = e; learnGo(S.ls + 1, true, true); };
+$('l-dim').onclick = () => { S.all = !S.all; show(true); }; twice($('l-rescan'), () => { reset(); say('Scanne den Würfel so, wie er jetzt ist. Danach geht es unter „Lernen“ bei der passenden Etappe weiter.', true); });
+$('btn-learn').onclick = () => { S.mode = 'learn'; say(''); show(); };
+$('trick-list').innerHTML = Object.values(Learn.ALGO).map(a => `<div><b>${a.name}</b><div class="seq">${a.moves.map(m => `<i>${m}<small>${WORD[m]}</small></i>`).join('')}</div><p>${a.use}</p></div>`).join('');
+addEventListener('keydown', e => { if (S.mode !== 'learn') return; if (e.key === 'ArrowRight') learnGo(S.ls + 1, true); if (e.key === 'ArrowLeft') learnGo(S.ls - 1, false); });
 
 // ---- Scannen ----
 function drawScan() {
@@ -883,21 +1190,23 @@ $('btn-accept').onclick = () => { store(slotNow(), shot); say(''); advance(); };
 $('btn-live').onclick = startCam; $('btn-stop').onclick = () => { stopSrc(); show(); }; $('btn-snap').onclick = snap;
 function byHand(labels) { stopSrc(); shot = null; pics = Array(6).fill(null); S = { ...fresh(), mode: 'check', labels, doubt: Array(54).fill(false) }; undo = []; say(''); show(); }
 $('btn-manual').onclick = () => byHand(S.labels || SOLVED.slice()); $('btn-demo').onclick = () => byHand(core.random());
-$('btn-reset').onclick = () => { stopSrc(); shot = null; pics = Array(6).fill(null); S = fresh(); undo = []; say(''); show(); };
+twice($('btn-reset'), reset); function reset() { stopSrc(); shot = null; pics = Array(6).fill(null); S = fresh(); undo = []; say(''); show(); }
 if (!navigator.mediaDevices?.getUserMedia) { $('btn-live').hidden = true; $('btn-photo').classList.add('main'); }
 
 function show(keep) {
+  document.body.dataset.mode = S.mode;
   if (S.mode !== 'scan') { shot = null; stopSrc(); $('stage').classList.remove('live'); $('live-status').hidden = true; }
-  if (S.mode !== 'solve') anim = null;
-  for (const m of ['scan', 'check', 'solve']) { $(m).hidden = S.mode !== m; const t = $('tab-' + m); S.mode === m ? t.setAttribute('aria-current', 'step') : t.removeAttribute('aria-current'); }
-  $('tab-check').disabled = !S.labels; $('tab-solve').disabled = !S.moves;
+  if (S.mode !== 'solve' && S.mode !== 'learn') anim = null; if (S.mode !== 'learn') { auto = 0; clearTimeout(autoT); $('view-note').hidden = true; } if (voice && S.mode !== 'learn' && S.mode !== 'solve') tts?.cancel();
+  for (const m of ['scan', 'check', 'solve', 'learn']) { $(m).hidden = S.mode !== m; const t = $('tab-' + m); S.mode === m ? t.setAttribute('aria-current', 'step') : t.removeAttribute('aria-current'); }
+  $('tab-check').disabled = !S.labels; $('tab-solve').disabled = !S.moves; $('tab-learn').disabled = !S.labels || !core.parse(S.labels).cube;
   video.hidden = live.hidden = !src; cvShot.hidden = !shot; $('cube').style.visibility = src || shot ? 'hidden' : '';
   if (S.mode === 'scan') { drawScan(); if (!keep) scanView(); }
   if (S.mode === 'check') { drawCheck(); if (!keep) faceView(S.sel); }
   if (S.mode === 'solve') { drawSolve(); if (!keep) look([0,0,0,1], -.55, .5); }
+  if (S.mode === 'learn') { mark(); drawLearn(); if (!keep) { anim = null; learnView(); } }
   redraw(); drawShot(); save();
 }
-for (const m of ['scan', 'check', 'solve']) $('tab-' + m).onclick = () => { S.mode = m; say(''); show(); };
+for (const m of ['scan', 'check', 'solve', 'learn']) $('tab-' + m).onclick = () => { anim = null; S.mode = m; say(''); show(); };
 new ResizeObserver(() => { wake(); drawShot(); }).observe($('stage'));
 document.addEventListener('visibilitychange', () => { if (document.hidden && src) { stopSrc(); show(); } });
 
@@ -919,7 +1228,7 @@ $('in-bg').oninput = e => setBg(e.target.value);
 function boot(d) {
   let c = d?.bg; if (c === undefined) try { c = localStorage.getItem(BGKEY); } catch {} setBg(c);
   let o = d?.S; if (!o) try { o = JSON.parse(localStorage.getItem(KEY)); } catch {}
-  if (o && Array.isArray(o.photos) && (o.mode === 'scan' || o.labels) && (o.mode !== 'solve' || o.moves)) { S = { ...fresh(), ...o }; const n = STEPS.findIndex(x => !S.photos[x.s]); if (S.mode === 'scan' && n >= 0) { S.target = n; S.jump = false; } }
+  if (o && Array.isArray(o.photos) && (o.mode === 'scan' || o.labels) && (o.mode !== 'solve' || o.moves) && (o.mode !== 'learn' || core.parse(o.labels).cube)) { S = { ...fresh(), ...o }; const n = STEPS.findIndex(x => !S.photos[x.s]); if (S.mode === 'scan' && n >= 0) { S.target = n; S.jump = false; } }
   show();
 }
 const hot = window.claude?.hot; hot?.snapshot(() => ({ S, bg })); hot?.ready ? hot.ready(boot) : boot();
